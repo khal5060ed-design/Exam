@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مراقب الامتحانات الذكي - اتصال سحابي مباشر</title>
+  <title>مراقب الامتحانات الذكي - التصحيح الآلي ونماذج الإجابات</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -11,6 +11,7 @@
       --success: #15803d;
       --danger: #b91c1c;
       --warning: #b45309;
+      --purple: #6d28d9;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -18,19 +19,19 @@
       --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1100px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 1150px; margin: 0 auto; }
     .header {
       text-align: center;
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #fff;
-      padding: 20px;
+      padding: 18px;
       border-radius: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
-    .header h1 { margin: 0 0 6px; font-size: 1.7rem; }
-    .header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
     .role-selector {
       display: flex;
       gap: 14px;
@@ -46,16 +47,14 @@
       border-radius: 12px;
       cursor: pointer;
       color: #fff;
-      transition: transform 0.15s, opacity 0.15s;
     }
-    .role-btn:hover { transform: translateY(-2px); opacity: 0.95; }
     .btn-teacher { background: var(--primary); }
     .btn-student { background: var(--success); }
     .card {
       background: var(--card);
       border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
       border: 1px solid #e2e8f0;
     }
@@ -63,20 +62,19 @@
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: bold;
     }
     .status-connecting { background: #fef3c7; color: #92400e; }
     .status-online { background: #dcfce7; color: #166534; }
-    .status-error { background: #fee2e2; color: #991b1b; }
     .link-box {
       display: flex;
       gap: 8px;
@@ -95,26 +93,27 @@
       color: #1e3a8a;
     }
     button {
-      padding: 9px 16px;
+      padding: 9px 15px;
       border: none;
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
     .btn-secondary { background: #475569; color: #fff; }
-    input[type="text"], input[type="number"], textarea {
+    input[type="text"], input[type="number"], textarea, select {
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      margin-top: 5px;
-      margin-bottom: 12px;
+      margin-top: 4px;
+      margin-bottom: 10px;
       font-size: 0.95rem;
     }
     .timer-display {
@@ -134,7 +133,7 @@
       border: 2px solid #fde047;
       padding: 14px;
       border-radius: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .student-chip {
       display: inline-block;
@@ -151,17 +150,38 @@
       border-right: 5px solid var(--primary);
       border-radius: 10px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       background: #f8fafc;
     }
-    .submission-item img {
-      max-width: 100%;
-      max-height: 360px;
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .compare-box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
+      padding: 10px;
+    }
+    .compare-box img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 6px;
       border: 1px solid #94a3b8;
-      margin-top: 8px;
+      margin-top: 6px;
       display: block;
       cursor: zoom-in;
+    }
+    .ai-analysis-banner {
+      background: #f3e8ff;
+      border: 1px solid #c084fc;
+      color: #4c1d95;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.92rem;
     }
     .camera-box {
       background: #f8fafc;
@@ -173,7 +193,7 @@
     }
     .camera-box video {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       border-radius: 8px;
       border: 2px solid #3b82f6;
       margin-top: 8px;
@@ -185,14 +205,41 @@
       border-radius: 8px;
       margin-top: 10px;
     }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: bold;
+      color: #4c1d95;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    .key-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      margin: 2px;
+      border: 1px solid #86efac;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>🎓 مراقب الامتحانات الذكي</h1>
-      <p>نظام المراقبة اللحظية عن بُعد، إدارة الأسئلة، التصوير السريع المضغوط، والتقييم الفوري</p>
+      <h1>🎓 مراقب الامتحانات الذكي + المساعد الآلي للتصحيح</h1>
+      <p>إدارة نماذج الإجابات، المقارنة الذكية لإجابات الطلاب، والرد التلقائي الفوري</p>
     </div>
 
     <!-- اختيار الدور -->
@@ -206,16 +253,17 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2>👨‍🏫 لوحة تحكم المعلم</h2>
-          <span id="teacherStatus" class="status-badge status-connecting">🟡 جاري الاتصال بالسيرفر السحابي...</span>
+          <span id="teacherStatus" class="status-badge status-connecting">🟡 جاري الاتصال بالسيرفر...</span>
         </div>
         <p><strong>كود الغرفة:</strong> <span id="roomCodeDisplay" style="font-size:1.3rem; color:#1d4ed8; font-weight:bold;">---</span></p>
-        <label><strong>رابط الدخول المباشر للطلاب (انسخه وأرسله للطلاب في أي مكان):</strong></label>
+        <label><strong>رابط الدخول المباشر للطلاب:</strong></label>
         <div class="link-box">
           <input type="text" id="inviteLinkInput" readonly />
           <button class="btn-primary" onclick="copyInviteLink()">📋 نسخ الرابط</button>
         </div>
       </div>
 
+      <!-- المؤقت والتحكم في الأسئلة -->
       <div class="grid-2">
         <div class="card">
           <h3>⏱️ مؤقت الامتحان (40 دقيقة)</h3>
@@ -235,10 +283,77 @@
             <button class="btn-primary" onclick="changeQuestion(1)">التالي ➡️</button>
           </div>
           <input type="text" id="questionPromptInput" placeholder="اكتب نص السؤال أو تعليمات السؤال الحالي (اختياري)..." />
-          <button class="btn-success" style="width:100%;" onclick="broadcastExamState()">📢 إرسال السؤال والمؤقت للطلاب الآن</button>
+          <button class="btn-success" style="width:100%;" onclick="broadcastExamState()">📢 إرسال السؤال للطلاب الآن</button>
         </div>
       </div>
 
+      <!-- ==================== قسم نماذج الإجابات والمساعد الذكي ==================== -->
+      <div class="card" style="border-right: 5px solid var(--purple);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3>🤖 المساعد الذكي ونماذج الإجابات</h3>
+          <button class="btn-danger" style="padding:5px 10px; font-size:0.8rem;" onclick="clearAllAnswerKeys()">🗑️ مسح جميع النماذج</button>
+        </div>
+
+        <div class="switch-row">
+          <input type="checkbox" id="autoReplyToggle" checked />
+          <label for="autoReplyToggle" style="cursor:pointer;">
+            تفعيل الرد التلقائي الذكي على الطلاب فور إرسال إجاباتهم (مقارنة + تقييم + إرسال الحل النموذجي)
+          </label>
+        </div>
+
+        <div class="switch-row" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
+          <input type="checkbox" id="sendModelImageAutoToggle" checked />
+          <label for="sendModelImageAutoToggle" style="cursor:pointer;">
+            إرفاق صورة الحل النموذجي تلقائياً للطالب بعد تسليم إجابته (إن وُجدت)
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label><strong>اختر رقم السؤال لرفع نموذج إجابته:</strong></label>
+            <select id="keyQuestionSelect" onchange="loadKeyFormForQuestion()"></select>
+
+            <label><strong>نموذج الإجابة النصي / الكلمات المفتاحية أو الرقم الصحيح:</strong></label>
+            <textarea id="keyTextInput" rows="3" placeholder="اكتب الإجابة الصحيحة أو الكلمات الأساسية المتوقعة في إجابة الطالب (مثال: 45 درجة ، المسقط الرأسي)..."></textarea>
+
+            <label><strong>الدرجة الكاملة للسؤال:</strong></label>
+            <input type="number" id="keyMaxScoreInput" value="5" min="1" max="100" />
+          </div>
+
+          <div>
+            <label><strong>صورة الحل النموذجي (للرسم الهندسي أو المسائل المصورة):</strong></label>
+            <div class="camera-box">
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn-purple" onclick="openCamera('key')">📷 تصوير الحل النموذجي</button>
+                <label class="btn-secondary" style="padding:9px 14px; border-radius:8px; cursor:pointer; display:inline-block;">
+                  🖼️ رفع صورة من الجهاز
+                  <input type="file" accept="image/*" style="display:none;" onchange="handleFileUpload(event, 'key')" />
+                </label>
+              </div>
+              <div id="keyCameraArea" class="hidden">
+                <video id="keyVideo" autoplay playsinline></video>
+                <div style="margin-top:8px; display:flex; gap:8px; justify-content:center;">
+                  <button type="button" class="btn-success" onclick="capturePhoto('key')">📸 التقاط</button>
+                  <button type="button" class="btn-danger" onclick="closeCamera('key')">إغلاق</button>
+                </div>
+              </div>
+              <div id="keyPhotoPreview" class="hidden" style="margin-top:8px;">
+                <img id="keyPreviewImg" style="max-width:200px; border-radius:6px; border:1px solid #94a3b8;" />
+                <p id="keySizeText" style="font-size:0.85rem; color:var(--success); margin:4px 0;"></p>
+                <button type="button" class="btn-danger" style="padding:3px 8px; font-size:0.8rem;" onclick="clearPhoto('key')">❌ حذف الصورة</button>
+              </div>
+            </div>
+            <button class="btn-purple" style="width:100%; padding:11px;" onclick="saveAnswerKey()">💾 حفظ نموذج الإجابة لهذا السؤال</button>
+          </div>
+        </div>
+
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+          <strong>الأسئلة التي تم حفظ نماذج إجابتها:</strong>
+          <div id="savedKeysSummary" style="margin-top:6px; color:var(--muted);">لا توجد نماذج محفوظة بعد.</div>
+        </div>
+      </div>
+
+      <!-- الطلاب وكاميرا المعلم -->
       <div class="grid-2">
         <div class="card">
           <h3>👥 الطلاب المتصلون حالياً (<span id="studentsCount">0</span>)</h3>
@@ -248,7 +363,7 @@
         </div>
 
         <div class="card">
-          <h3>📷 كاميرا المعلم (إرسال توضيح أو حل نموذجي)</h3>
+          <h3>📷 إرسال توضيح أو تنبيه عام للطلاب</h3>
           <div class="camera-box">
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
               <button type="button" class="btn-primary" onclick="openCamera('teacher')">📷 فتح الكاميرا</button>
@@ -274,9 +389,10 @@
         </div>
       </div>
 
+      <!-- الإجابات المستلمة والمقارنة الذكية -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-          <h3>📥 الإجابات والصور المستلمة لحظياً</h3>
+          <h3>📥 الإجابات المستلمة وتقرير المساعد الذكي</h3>
           <button class="btn-secondary" onclick="clearSubmissions()">🗑️ مسح السجل</button>
         </div>
         <div id="submissionsList">
@@ -291,17 +407,17 @@
       <label>اسم الطالب بالكامل:</label>
       <input type="text" id="studentNameInput" placeholder="اكتب اسمك الثلاثي هنا..." />
 
-      <label>كود الغرفة (يُملأ تلقائياً إذا فتحت رابط المعلم):</label>
+      <label>كود الغرفة:</label>
       <input type="text" id="studentRoomInput" placeholder="أدخل كود الغرفة المكون من 6 أرقام..." />
 
-      <button id="studentJoinBtn" class="btn-success" style="width:100%; padding:12px;" onclick="connectStudentToTeacher()">✅ دخول الامتحان والاتصال بالمعلم</button>
+      <button id="studentJoinBtn" class="btn-success" style="width:100%; padding:12px;" onclick="connectStudentToTeacher()">✅ دخول الامتحان</button>
     </div>
 
     <div id="studentExamPanel" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h3>مرحباً، <span id="displayStudentName"></span> 👋</h3>
-          <span id="studentConnBadge" class="status-badge status-online">متصل بالامتحان بنجاح ✅</span>
+          <span id="studentConnBadge" class="status-badge status-online">متصل بالامتحان ✅</span>
         </div>
 
         <div class="grid-2" style="margin-top:10px;">
@@ -314,7 +430,7 @@
       </div>
 
       <div id="studentFeedbackCard" class="card hidden" style="border-right:5px solid var(--success);">
-        <h3>💬 رسائل وتقييم المعلم لك</h3>
+        <h3>🤖 تقييم المساعد الذكي ورسائل المعلم لك</h3>
         <div id="studentFeedbackList"></div>
       </div>
 
@@ -323,10 +439,10 @@
         <label>رقم السؤال:</label>
         <input type="number" id="answerQuestionNum" value="1" min="1" max="50" />
 
-        <label>اكتب إجابتك النصية (اختياري إذا صورت الورقة):</label>
+        <label>اكتب إجابتك النصية (ليقوم المساعد الذكي بتصحيحها فوراً):</label>
         <textarea id="answerTextInput" rows="3" placeholder="اكتب إجابتك هنا..."></textarea>
 
-        <label>تصوير ورقة الإجابة (ضغط تلقائي سريع):</label>
+        <label>تصوير ورقة الإجابة (ضغط فائق السرعة):</label>
         <div class="camera-box">
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
             <button type="button" class="btn-primary" onclick="openCamera('student')">📷 فتح الكاميرا وتصوير الورقة</button>
@@ -351,7 +467,7 @@
           </div>
         </div>
 
-        <button class="btn-success" style="width:100%; padding:13px; font-size:1.05rem;" onclick="submitStudentAnswer()">🚀 إرسال الإجابة للمعلم الآن</button>
+        <button id="submitBtn" class="btn-success" style="width:100%; padding:13px; font-size:1.05rem;" onclick="submitStudentAnswer()">🚀 إرسال الإجابة للمعلم الآن</button>
       </div>
     </div>
   </div>
@@ -362,38 +478,245 @@
 
     let client = null;
     let roomCode = "";
-    let studentId = "st-" + Math.random().toString(36).substring(2, 9);
+    let studentId = localStorage.getItem("khal_st_id") || ("st-" + Math.random().toString(36).substring(2, 9));
+    localStorage.setItem("khal_st_id", studentId);
+
     let studentName = "";
     let connectedStudents = {};
     let currentQuestion = 1;
     let totalSeconds = 40 * 60;
+    let timerRunning = false;
     let timerInterval = null;
+    let studentLocalTimer = null;
 
-    let streams = { teacher: null, student: null };
-    let compressedImages = { teacher: null, student: null };
+    let streams = { teacher: null, student: null, key: null };
+    let compressedImages = { teacher: null, student: null, key: null };
+
+    // قاعدة بيانات نماذج الإجابات في متصفح المعلم
+    let answerKeys = JSON.parse(localStorage.getItem("khal_answer_keys") || "{}");
 
     window.addEventListener("DOMContentLoaded", () => {
+      initKeyDropdown();
+      renderSavedKeysSummary();
+
       const params = new URLSearchParams(window.location.search);
       const urlRoom = params.get("room");
+
+      const savedRole = sessionStorage.getItem("khal_role");
+      const savedName = sessionStorage.getItem("khal_st_name");
+      const savedRoom = sessionStorage.getItem("khal_st_room");
+
+      if (savedRole === "teacher") {
+        startAsTeacher();
+        return;
+      }
+
+      if (savedRole === "student" && savedName && savedRoom) {
+        if (!urlRoom || urlRoom.trim() === savedRoom) {
+          document.getElementById("studentNameInput").value = savedName;
+          document.getElementById("studentRoomInput").value = savedRoom;
+          connectStudentToTeacher(true);
+          return;
+        }
+      }
+
       if (urlRoom) {
         showStudentLogin();
         document.getElementById("studentRoomInput").value = urlRoom.trim();
       }
     });
 
+    // ==================== إدارة نماذج الإجابات ====================
+    function initKeyDropdown() {
+      const sel = document.getElementById("keyQuestionSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      for (let i = 1; i <= 20; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.innerText = `السؤال رقم ${i}`;
+        sel.appendChild(opt);
+      }
+      loadKeyFormForQuestion();
+    }
+
+    function loadKeyFormForQuestion() {
+      const q = document.getElementById("keyQuestionSelect").value;
+      const existing = answerKeys[q];
+      if (existing) {
+        document.getElementById("keyTextInput").value = existing.text || "";
+        document.getElementById("keyMaxScoreInput").value = existing.maxScore || 5;
+        if (existing.image) {
+          setCompressedPreview("key", existing.image);
+        } else {
+          clearPhoto("key");
+        }
+      } else {
+        document.getElementById("keyTextInput").value = "";
+        document.getElementById("keyMaxScoreInput").value = 5;
+        clearPhoto("key");
+      }
+    }
+
+    function saveAnswerKey() {
+      const q = document.getElementById("keyQuestionSelect").value;
+      const text = document.getElementById("keyTextInput").value.trim();
+      const maxScore = parseFloat(document.getElementById("keyMaxScoreInput").value) || 5;
+      const image = compressedImages.key;
+
+      if (!text && !image) {
+        alert("يرجى كتابة نموذج الإجابة النصي أو رفع صورة الحل النموذجي أولاً.");
+        return;
+      }
+
+      answerKeys[q] = { text, maxScore, image };
+      try {
+        localStorage.setItem("khal_answer_keys", JSON.stringify(answerKeys));
+      } catch (e) {
+        alert("تم حفظ النموذج في الجلسة الحالية (ذاكرة المتصفح ممتلئة بالصور).");
+      }
+      renderSavedKeysSummary();
+      alert(`✅ تم حفظ نموذج إجابة السؤال رقم (${q}) بنجاح!`);
+    }
+
+    function renderSavedKeysSummary() {
+      const box = document.getElementById("savedKeysSummary");
+      if (!box) return;
+      const keys = Object.keys(answerKeys);
+      if (keys.length === 0) {
+        box.innerHTML = "لا توجد نماذج محفوظة بعد.";
+        return;
+      }
+      box.innerHTML = keys.map(k => {
+        const item = answerKeys[k];
+        const icons = `${item.text ? "📝" : ""}${item.image ? "🖼️" : ""}`;
+        return `<span class="key-badge" style="cursor:pointer;" onclick="document.getElementById('keyQuestionSelect').value='${k}'; loadKeyFormForQuestion();">س${k} ${icons} (${item.maxScore} درجات)</span>`;
+      }).join("");
+    }
+
+    function clearAllAnswerKeys() {
+      if (confirm("هل أنت متأكد من مسح جميع نماذج الإجابات المحفوظة؟")) {
+        answerKeys = {};
+        localStorage.removeItem("khal_answer_keys");
+        loadKeyFormForQuestion();
+        renderSavedKeysSummary();
+      }
+    }
+
+    // ==================== محرك المقارنة والتصحيح الذكي ====================
+    function normalizeArabic(str) {
+      if (!str) return "";
+      return str
+        .toLowerCase()
+        .replace(/[\u064B-\u065F]/g, "") // إزالة التشكيل
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[^\w\s\u0600-\u06FF0-9.]/g, " ") // إزالة علامات الترقيم
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function evaluateSubmissionWithAI(submission) {
+      const qNum = submission.questionNum;
+      const key = answerKeys[qNum];
+
+      if (!key) {
+        return {
+          hasKey: false,
+          summaryText: "لم يُضف نموذج إجابة لهذا السؤال بعد — بانتظار مراجعة المعلم.",
+          autoReplyText: "✅ تم استلام إجابتك بنجاح، وسيقوم المعلم بمراجعتها وتقييمها.",
+          modelImage: null
+        };
+      }
+
+      const studentTextNorm = normalizeArabic(submission.text || "");
+      const keyTextNorm = normalizeArabic(key.text || "");
+      const sendImg = document.getElementById("sendModelImageAutoToggle").checked ? key.image : null;
+
+      // الحالة 1: يوجد نص في نموذج الإجابة والطالب كتب إجابة نصية
+      if (keyTextNorm && studentTextNorm) {
+        const stopWords = new Set(["في", "من", "على", "الى", "عن", "ان", "هو", "هي", "مع", "او", "و", "ثم", "التي", "الذي"]);
+        const keyTokens = keyTextNorm.split(" ").filter(w => w.length > 1 && !stopWords.has(w));
+        const studentTokens = new Set(studentTextNorm.split(" "));
+
+        if (studentTextNorm === keyTextNorm) {
+          return {
+            hasKey: true,
+            score: key.maxScore,
+            maxScore: key.maxScore,
+            percent: 100,
+            summaryText: `تطابق تام (100%) — الدرجة المستحقة: ${key.maxScore} / ${key.maxScore}`,
+            autoReplyText: `🌟 إجابة ممتازة وصحيحة تماماً! حصلت على (${key.maxScore} من ${key.maxScore}).`,
+            modelImage: sendImg
+          };
+        }
+
+        let matched = 0;
+        let missingWords = [];
+        keyTokens.forEach(token => {
+          if (studentTokens.has(token) || studentTextNorm.includes(token)) {
+            matched++;
+          } else {
+            missingWords.push(token);
+          }
+        });
+
+        const ratio = keyTokens.length > 0 ? (matched / keyTokens.length) : 0;
+        const percent = Math.round(ratio * 100);
+        const earnedScore = Math.round(ratio * key.maxScore * 2) / 2; // تقريب لأقرب نصف درجة
+
+        let feedbackMsg = "";
+        if (percent >= 85) {
+          feedbackMsg = `🌟 أحسنت! إجابتك صحيحة بنسبة ${percent}%. درجتك: (${earnedScore} / ${key.maxScore}).`;
+        } else if (percent >= 50) {
+          feedbackMsg = `👍 إجابة جيدة بنسبة تطابق ${percent}%. درجتك المبدئية: (${earnedScore} / ${key.maxScore}). راجع الحل النموذجي لمقارنة النقاط الناقصة.`;
+        } else {
+          feedbackMsg = `⚠️ إجابتك تحتاج مراجعة (نسبة التطابق ${percent}%). درجتك المبدئية: (${earnedScore} / ${key.maxScore}). اطلع على الحل النموذجي المرفق.`;
+        }
+
+        return {
+          hasKey: true,
+          score: earnedScore,
+          maxScore: key.maxScore,
+          percent,
+          summaryText: `نسبة التطابق: ${percent}% | الدرجة المقترحة: ${earnedScore} / ${key.maxScore}` + (missingWords.length ? ` | نقاط غير مذكورة: (${missingWords.slice(0, 4).join("، ")})` : ""),
+          autoReplyText: feedbackMsg,
+          modelImage: sendImg
+        };
+      }
+
+      // الحالة 2: الطالب أرسل صورة ورقة الإجابة (رسم أو حل خطي)
+      if (submission.image) {
+        return {
+          hasKey: true,
+          summaryText: `إجابة مصورة — تم إرفاق الحل النموذجي للمقارنة البصرية (الدرجة الكاملة للسؤال: ${key.maxScore}).`,
+          autoReplyText: `📥 تم استلام صورة إجابتك بنجاح! إليك الحل النموذجي للسؤال رقم (${qNum}) لمقارنة خطواتك لحين اعتماد الدرجة النهائية من المعلم.`,
+          modelImage: sendImg
+        };
+      }
+
+      return {
+        hasKey: true,
+        summaryText: "لم يكتب الطالب نصاً قابلاً للمقارنة.",
+        autoReplyText: "⚠️ تم استلام مشاركتك، يرجى التأكد من كتابة الإجابة أو تصوير الورقة بوضوح.",
+        modelImage: sendImg
+      };
+    }
+
     // ==================== الكاميرا والضغط ====================
     async function openCamera(role) {
       try {
         closeCamera(role);
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: role === "student" ? { ideal: "environment" } : "user", width: { ideal: 1280 } },
+          video: { facingMode: role === "student" ? { ideal: "environment" } : "user", width: { ideal: 1024 } },
           audio: false
         });
         streams[role] = stream;
         document.getElementById(role + "Video").srcObject = stream;
         document.getElementById(role + "CameraArea").classList.remove("hidden");
       } catch (err) {
-        alert("استخدم زر 'اختيار صورة / كاميرا الهاتف' المجاور للتصوير مباشرة.");
+        alert("استخدم زر 'رفع صورة' أو 'اختيار صورة' المجاور.");
       }
     }
 
@@ -406,15 +729,24 @@
       if (area) area.classList.add("hidden");
     }
 
+    function compressCanvasImage(sourceWidth, sourceHeight, drawFn) {
+      const canvas = document.createElement("canvas");
+      const maxDim = 760;
+      const scale = Math.min(1, maxDim / Math.max(sourceWidth, sourceHeight));
+      canvas.width = Math.round(sourceWidth * scale);
+      canvas.height = Math.round(sourceHeight * scale);
+      const ctx = canvas.getContext("2d");
+      drawFn(ctx, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.50);
+    }
+
     function capturePhoto(role) {
       const video = document.getElementById(role + "Video");
       if (!video.videoWidth) return;
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 900 / video.videoWidth);
-      canvas.width = video.videoWidth * scale;
-      canvas.height = video.videoHeight * scale;
-      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      setCompressedPreview(role, canvas.toDataURL("image/jpeg", 0.58));
+      const base64 = compressCanvasImage(video.videoWidth, video.videoHeight, (ctx, w, h) => {
+        ctx.drawImage(video, 0, 0, w, h);
+      });
+      setCompressedPreview(role, base64);
       closeCamera(role);
     }
 
@@ -425,12 +757,10 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 900 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          setCompressedPreview(role, canvas.toDataURL("image/jpeg", 0.58));
+          const base64 = compressCanvasImage(img.width, img.height, (ctx, w, h) => {
+            ctx.drawImage(img, 0, 0, w, h);
+          });
+          setCompressedPreview(role, base64);
         };
         img.src = e.target.result;
       };
@@ -441,17 +771,19 @@
       compressedImages[role] = base64;
       const kb = Math.round((base64.length * 3) / 4 / 1024);
       document.getElementById(role + "PreviewImg").src = base64;
-      document.getElementById(role + "SizeText").innerText = `✅ جاهزة للإرسال السريع (الحجم: ${kb} كيلوبايت فقط)`;
+      document.getElementById(role + "SizeText").innerText = `✅ مضغوطة وجاهزة (${kb} كيلوبايت)`;
       document.getElementById(role + "PhotoPreview").classList.remove("hidden");
     }
 
     function clearPhoto(role) {
       compressedImages[role] = null;
-      document.getElementById(role + "PhotoPreview").classList.add("hidden");
+      const prev = document.getElementById(role + "PhotoPreview");
+      if (prev) prev.classList.add("hidden");
     }
 
     // ==================== منطق المعلم ====================
     function startAsTeacher() {
+      sessionStorage.setItem("khal_role", "teacher");
       document.getElementById("roleSelection").classList.add("hidden");
       document.getElementById("teacherPanel").classList.remove("hidden");
 
@@ -469,16 +801,16 @@
 
       const baseTopic = `khal5060/smartexam/${roomCode}`;
       client = mqtt.connect(BROKER_URL, {
-        clientId: "teacher-" + roomCode + "-" + Math.random().toString(16).substring(2, 6),
-        clean: true,
-        reconnectPeriod: 3000
+        clientId: "t-" + roomCode + "-" + Math.random().toString(16).substring(2, 6),
+        clean: false,
+        keepalive: 30,
+        reconnectPeriod: 2000
       });
 
       client.on("connect", () => {
         const statusEl = document.getElementById("teacherStatus");
         statusEl.className = "status-badge status-online";
-        statusEl.innerText = "🟢 متصل بالسيرفر السحابي وجاهز";
-
+        statusEl.innerText = "🟢 متصل وجاهز";
         client.subscribe(`${baseTopic}/to_teacher`);
         broadcastExamState();
       });
@@ -486,7 +818,7 @@
       client.on("reconnect", () => {
         const statusEl = document.getElementById("teacherStatus");
         statusEl.className = "status-badge status-connecting";
-        statusEl.innerText = "🟡 جاري إعادة الاتصال...";
+        statusEl.innerText = "🟡 جاري استعادة الاتصال...";
       });
 
       client.on("message", (topic, message) => {
@@ -499,17 +831,37 @@
           } else if (data.type === "submission") {
             connectedStudents[data.studentId] = data.studentName;
             updateConnectedStudentsUI();
-            renderSubmission(data);
+
+            // تشغيل المساعد الذكي للمقارنة والتصحيح
+            const aiResult = evaluateSubmissionWithAI(data);
+            renderSubmission(data, aiResult);
+
+            // الرد التلقائي الفوري على الطالب إذا كان مفعلاً
+            if (document.getElementById("autoReplyToggle").checked) {
+              sendDirectMessageToStudent(data.studentId, aiResult.autoReplyText, aiResult.modelImage);
+            }
           }
         } catch (e) {}
       });
+    }
+
+    function sendDirectMessageToStudent(targetStudentId, text, image = null) {
+      if (!client || !client.connected) return;
+      const payload = JSON.stringify({
+        type: "teacher_feedback",
+        target: targetStudentId,
+        text: text,
+        image: image,
+        time: new Date().toLocaleTimeString("ar-EG")
+      });
+      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { qos: 0 });
     }
 
     function copyInviteLink() {
       const input = document.getElementById("inviteLinkInput");
       input.select();
       navigator.clipboard.writeText(input.value);
-      alert("تم نسخ رابط الامتحان! أرسله للطلاب الآن.");
+      alert("تم نسخ رابط الامتحان!");
     }
 
     function updateConnectedStudentsUI() {
@@ -531,11 +883,12 @@
 
     function startExamTimer() {
       if (timerInterval) return;
+      timerRunning = true;
+      broadcastExamState();
       timerInterval = setInterval(() => {
         if (totalSeconds > 0) {
           totalSeconds--;
           document.getElementById("teacherTimerDisplay").innerText = formatTime(totalSeconds);
-          if (totalSeconds % 5 === 0) broadcastExamState();
         } else {
           pauseExamTimer();
           alert("انتهى وقت الامتحان!");
@@ -544,8 +897,10 @@
     }
 
     function pauseExamTimer() {
+      timerRunning = false;
       clearInterval(timerInterval);
       timerInterval = null;
+      broadcastExamState();
     }
 
     function resetExamTimer() {
@@ -567,9 +922,10 @@
         type: "exam_state",
         question: currentQuestion,
         prompt: document.getElementById("questionPromptInput").value,
-        timeText: formatTime(totalSeconds)
+        seconds: totalSeconds,
+        running: timerRunning
       });
-      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { retain: true });
+      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { retain: true, qos: 0 });
     }
 
     function sendTeacherBroadcastMessage() {
@@ -586,49 +942,81 @@
         image: img,
         time: new Date().toLocaleTimeString("ar-EG")
       });
-      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload);
+      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { qos: 0 });
       document.getElementById("teacherBroadcastNote").value = "";
       clearPhoto("teacher");
-      alert("تم الإرسال لجميع الطلاب المتصلين بنجاح!");
+      alert("تم الإرسال لجميع الطلاب بنجاح!");
     }
 
-    function renderSubmission(data) {
+    function renderSubmission(data, aiResult) {
       const container = document.getElementById("submissionsList");
       if (container.querySelector("p")) container.innerHTML = "";
 
-      const itemId = "sub-" + Date.now();
+      const itemId = "sub-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+      const key = answerKeys[data.questionNum] || {};
+      const autoSentBadge = document.getElementById("autoReplyToggle").checked
+        ? `<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:6px; font-size:0.8rem;">✅ تم الرد تلقائياً</span>`
+        : "";
+
       const div = document.createElement("div");
       div.className = "submission-item";
       div.innerHTML = `
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
-          <strong>👨‍🎓 الطالب: ${escapeHtml(data.studentName)} — (سؤال رقم ${escapeHtml(data.questionNum)})</strong>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <strong>👨‍🎓 الطالب: ${escapeHtml(data.studentName)} — (سؤال رقم ${escapeHtml(data.questionNum)}) ${autoSentBadge}</strong>
           <span style="color:var(--muted); font-size:0.85rem;">🕒 ${new Date().toLocaleTimeString("ar-EG")}</span>
         </div>
-        ${data.text ? `<p style="margin:8px 0; background:#fff; padding:8px; border-radius:6px;">${escapeHtml(data.text)}</p>` : ""}
-        ${data.image ? `<img src="${data.image}" onclick="window.open(this.src)" title="اضغط للتكبير" />` : ""}
+
+        <div class="ai-analysis-banner">
+          <strong>🤖 تقييم المساعد الذكي:</strong> ${escapeHtml(aiResult.summaryText)}
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box">
+            <strong style="color:var(--primary);">✍️ إجابة الطالب:</strong>
+            ${data.text ? `<p style="margin:6px 0;">${escapeHtml(data.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(بدون نص)</p>`}
+            ${data.image ? `<img src="${data.image}" onclick="window.open(this.src)" title="اضغط للتكبير" />` : ""}
+          </div>
+
+          <div class="compare-box" style="background:#f5f3ff;">
+            <strong style="color:var(--purple);">📘 نموذج إجابة المعلم (س${escapeHtml(data.questionNum)}):</strong>
+            ${key.text ? `<p style="margin:6px 0;">${escapeHtml(key.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(لا يوجد نص نموذجي)</p>`}
+            ${key.image ? `<img src="${key.image}" onclick="window.open(this.src)" title="اضغط للتكبير" />` : ""}
+          </div>
+        </div>
+
         <div class="feedback-box">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn-success" style="padding:5px 10px; font-size:0.82rem;" onclick="quickGrade('${data.studentId}', '${data.questionNum}', ${key.maxScore || 5}, ${key.maxScore || 5})">🌟 الدرجة الكاملة (${key.maxScore || 5}/${key.maxScore || 5})</button>
+            <button class="btn-warning" style="padding:5px 10px; font-size:0.82rem;" onclick="quickGrade('${data.studentId}', '${data.questionNum}', ${(key.maxScore || 5)/2}, ${key.maxScore || 5})">👍 نصف الدرجة (${(key.maxScore || 5)/2}/${key.maxScore || 5})</button>
+            ${key.image ? `<button class="btn-purple" style="padding:5px 10px; font-size:0.82rem;" onclick="sendModelSolutionOnly('${data.studentId}', '${data.questionNum}')">🖼️ إرسال الحل النموذجي للطالب</button>` : ""}
+          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" id="reply-${itemId}" placeholder="اكتب تعليقاً خاصاً أو درجة لهذا الطالب فقط..." style="margin:0; flex:1;" />
-            <button class="btn-success" onclick="sendPrivateFeedback('${data.studentId}', 'reply-${itemId}')">💬 إرسال للطالب</button>
+            <input type="text" id="reply-${itemId}" placeholder="اكتب تعليقاً إضافياً أو تعديلاً على الدرجة لهذا الطالب..." style="margin:0; flex:1;" />
+            <button class="btn-primary" onclick="sendPrivateFeedback('${data.studentId}', 'reply-${itemId}')">💬 إرسال</button>
           </div>
         </div>
       `;
       container.prepend(div);
     }
 
+    function quickGrade(targetStudentId, qNum, score, maxScore) {
+      const msg = `🏅 اعتمد المعلم درجتك في السؤال رقم (${qNum}): حصلت على (${score} من ${maxScore}).`;
+      sendDirectMessageToStudent(targetStudentId, msg, null);
+      alert("تم إرسال الدرجة المعتمدة للطالب!");
+    }
+
+    function sendModelSolutionOnly(targetStudentId, qNum) {
+      const key = answerKeys[qNum];
+      if (!key || !key.image) return;
+      sendDirectMessageToStudent(targetStudentId, `📘 صورة الحل النموذجي للسؤال رقم (${qNum}) من المعلم:`, key.image);
+      alert("تم إرسال صورة الحل النموذجي للطالب!");
+    }
+
     function sendPrivateFeedback(targetStudentId, inputId) {
       const input = document.getElementById(inputId);
       const text = input.value.trim();
       if (!text) return;
-
-      const payload = JSON.stringify({
-        type: "teacher_feedback",
-        target: targetStudentId,
-        text: text,
-        image: null,
-        time: new Date().toLocaleTimeString("ar-EG")
-      });
-      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload);
+      sendDirectMessageToStudent(targetStudentId, text, null);
       input.value = "";
       input.placeholder = "✅ تم إرسال التعليق للطالب بنجاح!";
     }
@@ -643,44 +1031,62 @@
       document.getElementById("studentLoginCard").classList.remove("hidden");
     }
 
-    function connectStudentToTeacher() {
+    function syncStudentLocalTimer(seconds, running) {
+      clearInterval(studentLocalTimer);
+      let sec = seconds;
+      document.getElementById("studentTimerDisplay").innerText = formatTime(sec);
+      if (running) {
+        studentLocalTimer = setInterval(() => {
+          if (sec > 0) {
+            sec--;
+            document.getElementById("studentTimerDisplay").innerText = formatTime(sec);
+          } else {
+            clearInterval(studentLocalTimer);
+          }
+        }, 1000);
+      }
+    }
+
+    function connectStudentToTeacher(isAutoRestore = false) {
       const name = document.getElementById("studentNameInput").value.trim();
       const code = document.getElementById("studentRoomInput").value.trim();
 
       if (!name || !code) {
-        alert("يرجى كتابة اسمك بالكامل وكود الغرفة.");
+        if (!isAutoRestore) alert("يرجى كتابة اسمك بالكامل وكود الغرفة.");
         return;
       }
 
       studentName = name;
       roomCode = code;
-      const btn = document.getElementById("studentJoinBtn");
-      btn.disabled = true;
-      btn.innerText = "🟡 جاري الدخول للامتحان...";
+
+      sessionStorage.setItem("khal_role", "student");
+      sessionStorage.setItem("khal_st_name", studentName);
+      sessionStorage.setItem("khal_st_room", roomCode);
+
+      document.getElementById("roleSelection").classList.add("hidden");
+      document.getElementById("studentLoginCard").classList.add("hidden");
+      document.getElementById("studentExamPanel").classList.remove("hidden");
+      document.getElementById("displayStudentName").innerText = studentName;
 
       const baseTopic = `khal5060/smartexam/${roomCode}`;
       client = mqtt.connect(BROKER_URL, {
-        clientId: studentId,
+        clientId: studentId + "-" + Math.random().toString(16).substring(2, 5),
         clean: true,
-        reconnectPeriod: 3000
+        keepalive: 30,
+        reconnectPeriod: 2000
       });
 
       client.on("connect", () => {
-        btn.disabled = false;
-        document.getElementById("studentLoginCard").classList.add("hidden");
-        document.getElementById("studentExamPanel").classList.remove("hidden");
-        document.getElementById("displayStudentName").innerText = studentName;
-
         const badge = document.getElementById("studentConnBadge");
         badge.className = "status-badge status-online";
-        badge.innerText = "متصل بالامتحان بنجاح ✅";
+        badge.innerText = "متصل بالامتحان ✅";
 
         client.subscribe(`${baseTopic}/to_students`);
         client.publish(`${baseTopic}/to_teacher`, JSON.stringify({
           type: "join",
           studentId: studentId,
           name: studentName
-        }));
+        }), { qos: 0 });
       });
 
       client.on("reconnect", () => {
@@ -697,9 +1103,11 @@
           if (data.type === "exam_state") {
             document.getElementById("studentCurrentQ").innerText = data.question;
             document.getElementById("answerQuestionNum").value = data.question;
-            document.getElementById("studentTimerDisplay").innerText = data.timeText;
             if (data.prompt) {
               document.getElementById("studentQuestionText").innerText = data.prompt;
+            }
+            if (typeof data.seconds === "number") {
+              syncStudentLocalTimer(data.seconds, data.running);
             }
           } else if (data.type === "teacher_feedback") {
             if (data.target === "all" || data.target === studentId) {
@@ -707,10 +1115,10 @@
               const list = document.getElementById("studentFeedbackList");
               card.classList.remove("hidden");
               const msgDiv = document.createElement("div");
-              msgDiv.style.cssText = "padding:8px; border-bottom:1px solid #e2e8f0;";
+              msgDiv.style.cssText = "padding:10px; border-bottom:1px solid #e2e8f0; background:#f8fafc; border-radius:8px; margin-bottom:6px;";
               msgDiv.innerHTML = `
-                <p style="margin:0;"><strong>👨‍🏫 المعلم (${data.time}):</strong> ${escapeHtml(data.text)}</p>
-                ${data.image ? `<img src="${data.image}" style="max-width:100%; max-height:280px; border-radius:8px; margin-top:6px;" />` : ""}
+                <p style="margin:0;"><strong>🤖/👨‍🏫 (${data.time}):</strong> ${escapeHtml(data.text)}</p>
+                ${data.image ? `<img src="${data.image}" onclick="window.open(this.src)" style="max-width:100%; max-height:280px; border-radius:8px; margin-top:6px; cursor:zoom-in;" />` : ""}
               `;
               list.prepend(msgDiv);
             }
@@ -720,11 +1128,6 @@
     }
 
     function submitStudentAnswer() {
-      if (!client || !client.connected) {
-        alert("⚠️ جاري إعادة الاتصال بالشبكة، انتظر ثوانٍ ثم اضغط إرسال.");
-        return;
-      }
-
       const qNum = document.getElementById("answerQuestionNum").value;
       const text = document.getElementById("answerTextInput").value.trim();
       const image = compressedImages.student;
@@ -733,6 +1136,15 @@
         alert("يرجى كتابة إجابة أو التقاط صورة لورقة الإجابة أولاً.");
         return;
       }
+
+      if (!client || !client.connected) {
+        alert("⚠️ الشبكة متقطعة حالياً، انتظر 3 ثوانٍ حتى تعود الشارة الخضراء ثم اضغط إرسال.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerText = "⏳ جاري الإرسال والتصحيح الآلي...";
 
       const payload = JSON.stringify({
         type: "submission",
@@ -743,13 +1155,15 @@
         image: image
       });
 
-      client.publish(`khal5060/smartexam/${roomCode}/to_teacher`, payload, { qos: 1 }, (err) => {
+      client.publish(`khal5060/smartexam/${roomCode}/to_teacher`, payload, { qos: 0 }, (err) => {
+        btn.disabled = false;
+        btn.innerText = "🚀 إرسال الإجابة للمعلم الآن";
         if (!err) {
           document.getElementById("answerTextInput").value = "";
           clearPhoto("student");
-          alert("✅ تم إرسال إجابتك للمعلم بنجاح!");
+          alert("✅ تم إرسال إجابتك بنجاح! ستظهر نتيجة التقييم أدناه فوراً.");
         } else {
-          alert("حدث خطأ أثناء الإرسال، حاول مرة أخرى.");
+          alert("تعذر الإرسال، حاول مرة أخرى.");
         }
       });
     }
