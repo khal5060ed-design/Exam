@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مراقب الامتحانات الذكي — التصحيح والإرشاد وحساب الدرجة من 20</title>
+  <title>مراقب الامتحانات الذكي — الترقيم (1-4 / أ-د) والتظليل الأحمر التلقائي</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -30,7 +30,7 @@
       margin-bottom: 18px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
-    .header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .header h1 { margin: 0 0 6px; font-size: 1.58rem; }
     .header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
     .role-selector {
       display: flex;
@@ -334,8 +334,8 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>🎓 مراقب الامتحانات الذكي — التصحيح والإرشاد وحساب الدرجة من 20</h1>
-      <p>تصحيح الإجابات، تحليل استفسارات الطلاب برقم النموذج الصحيح (1، 2، 3، 4)، وإعلان النتيجة النهائية من 20 بعد الاختبار</p>
+      <h1>🎓 مراقب الامتحانات الذكي — الترقيم (1-4 / أ-د) والتظليل الأحمر التلقائي</h1>
+      <p>تصحيح الإجابات، الإرشاد برقم (1، 2، 3، 4) أو (أ، ب، ج، د)، وتظليل الإجابة غير المرقمة بمربع أحمر وظل أحمر</p>
     </div>
 
     <!-- اختيار الدور -->
@@ -409,7 +409,7 @@
       <!-- ==================== قسم بنك الإجابات المتعددة ومفتاح Gemini ==================== -->
       <div class="card" style="border-right: 5px solid var(--purple);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <h3>🏦 بنك الإجابات (نماذج مرقمة 1، 2، 3، 4 للمقارنة والإرشاد)</h3>
+          <h3>🏦 بنك الإجابات (يدعم الترقيم 1-4 و أ-د، والتظليل الأحمر التلقائي للصور غير المرقمة)</h3>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-secondary" style="padding:6px 10px; font-size:0.82rem;" onclick="exportBankJSON()">📤 تصدير البنك كملف</button>
             <label class="btn-secondary" style="padding:6px 10px; font-size:0.82rem; border-radius:8px; cursor:pointer;">
@@ -423,7 +423,7 @@
         <!-- إعداد مفتاح Gemini API -->
         <div class="api-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <label style="margin:0;"><strong>🔑 مفتاح Gemini API المجاني (لتحليل الاستفسارات وقراءة خط الطلاب لدى المساعدين العشرة):</strong></label>
+            <label style="margin:0;"><strong>🔑 مفتاح Gemini API المجاني (مطلوب للتعرف على (1-4 / أ-د) ورسم المربع الأحمر التلقائي):</strong></label>
             <span id="apiKeyStatusBadge" style="font-size:0.85rem; font-weight:bold; color:var(--danger);">❌ غير مُفعّل</span>
           </div>
           <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
@@ -436,28 +436,28 @@
         <div class="switch-row">
           <input type="checkbox" id="autoReplyToggle" checked />
           <label for="autoReplyToggle" style="cursor:pointer;">
-            تفعيل الرد التلقائي الفوري (يظهر «اجابتك صحيحة» للإجابة الصحيحة، أو «الاجابة الصحيحة رقم (1/2/3/4)» للاستفسارات)
+            تفعيل الرد التلقائي الفوري (يظهر «اجابتك صحيحة»، أو «الاجابة الصحيحة رقم (1/2/3/4) أو (أ/ب/ج/د)»، أو يظلل الإجابة بمربع أحمر)
           </label>
         </div>
 
         <div class="switch-row" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
           <input type="checkbox" id="sendModelImageAutoToggle" checked />
           <label for="sendModelImageAutoToggle" style="cursor:pointer;">
-            إرفاق صورة الحل النموذجي المطابق من البنك للطالب تلقائياً مع الرد
+            إرفاق صورة الحل النموذجي (مع المربع الأحمر والظل التلقائي عند الحاجة) للطالب مع الرد
           </label>
         </div>
 
         <!-- رفع جماعي لصور نماذج الإجابات -->
         <div style="background:#fdf4ff; border:1px dashed #c084fc; border-radius:10px; padding:12px; margin-bottom:14px;">
-          <strong style="color:#6b21a8;">⚡ رفع جماعي لصور نماذج الإجابات (نموذج 1، نموذج 2، نموذج 3، نموذج 4):</strong>
+          <strong style="color:#6b21a8;">⚡ رفع جماعي لصور نماذج الإجابات:</strong>
           <p style="font-size:0.85rem; color:#475569; margin:4px 0 8px;">
-            اختر عدة صور من جهازك دفعة واحدة؛ سيتم ترقيمها تلقائياً (1، 2، 3، 4...) داخل بنك الإجابات ليُرجع إليها المساعد الذكي عند استفسار الطالب.
+            اختر عدة صور من جهازك دفعة واحدة؛ سيقوم النظام بضغطها وإضافتها لبنك الإجابات تلقائياً.
           </p>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <label style="margin:0; font-size:0.9rem;">رقم السؤال:</label>
             <input type="number" id="bulkStartQInput" value="1" min="1" max="20" style="width:75px; margin:0;" />
             <select id="bulkModeSelect" style="width:auto; margin:0;">
-              <option value="same_question">إضافة جميع الصور كنماذج مرقمة (1، 2، 3، 4) لنفس السؤال</option>
+              <option value="same_question">إضافة جميع الصور كنماذج لنفس السؤال</option>
               <option value="sequential">توزيع الصور على الأسئلة بالترتيب (صورة لكل سؤال)</option>
             </select>
             <label class="btn-purple" style="padding:9px 16px; border-radius:8px; cursor:pointer; display:inline-block;">
@@ -473,20 +473,20 @@
             <label><strong>اختر رقم السؤال لإضافة أو تعديل نماذج إجابته:</strong></label>
             <select id="keyQuestionSelect" onchange="loadKeyFormForQuestion()"></select>
 
-            <label><strong>نماذج الإجابة النصية المرقمة (اكتب كل نموذج في سطر: النموذج الأول رقم 1، الثاني رقم 2، وهكذا):</strong></label>
-            <textarea id="keyTextInput" rows="4" placeholder="السطر 1 (نموذج رقم 1): الإجابة النموذجية الأولى...&#10;السطر 2 (نموذج رقم 2): الإجابة النموذجية الثانية...&#10;السطر 3 (نموذج رقم 3): الإجابة النموذجية الثالثة...&#10;السطر 4 (نموذج رقم 4): الإجابة النموذجية الرابعة..."></textarea>
+            <label><strong>نماذج الإجابة النصية (سواء مرقمة بـ 1، 2، 3، 4 أو أ، ب، ج، د أو نص بدون ترقيم):</strong></label>
+            <textarea id="keyTextInput" rows="4" placeholder="مثال 1: أ) المسقط الرأسي | ب) المسقط الأفقي&#10;مثال 2: 1) 45 درجة | 2) 90 درجة&#10;أو اكتب نص الإجابة مباشرة وسيقوم المساعد بتحديدها بمربع أحمر في الصورة..."></textarea>
 
             <label><strong>درجة السؤال (الافتراضي 1 درجة لكل سؤال ليصبح المجموع 20 من 20):</strong></label>
             <input type="number" id="keyMaxScoreInput" value="1" min="0.5" max="20" step="0.5" />
           </div>
 
           <div>
-            <label><strong>صور الحلول النموذجية المرقمة (نموذج 1، نموذج 2، نموذج 3، نموذج 4):</strong></label>
+            <label><strong>صور الحلول النموذجية (سواء كانت مرقمة 1-4 / أ-د أو صورة رسم/ورقة بدون ترقيم):</strong></label>
             <div class="camera-box">
               <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
                 <button type="button" class="btn-purple" onclick="openCamera('key')">📷 تصوير نموذج</button>
                 <label class="btn-secondary" style="padding:9px 14px; border-radius:8px; cursor:pointer; display:inline-block;">
-                  🖼️ إضافة صور نماذج (1، 2، 3، 4)
+                  🖼️ إضافة صور نماذج
                   <input type="file" accept="image/*" multiple style="display:none;" onchange="handleKeyMultiFileUpload(event)" />
                 </label>
               </div>
@@ -613,7 +613,7 @@
         <input type="number" id="answerQuestionNum" value="1" min="1" max="20" />
 
         <label>اكتب إجابتك أو سؤالك / استفسارك هنا:</label>
-        <textarea id="answerTextInput" rows="3" placeholder="اكتب إجابتك للتصحيح، أو اكتب استفسارك ليرشدك المساعد الذكي لرقم الإجابة الصحيحة..."></textarea>
+        <textarea id="answerTextInput" rows="3" placeholder="اكتب إجابتك للتصحيح، أو اكتب استفسارك ليرشدك المساعد الذكي للإجابة الصحيحة..."></textarea>
 
         <label>أو صوّر ورقة الإجابة / السؤال بالكاميرا:</label>
         <div class="camera-box">
@@ -670,14 +670,9 @@
     let singleCompressedImages = { teacher: null, student: null };
     let currentKeyImagesList = [];
     let submissionsStore = {};
-
-    // سجل درجات الطلاب عند المعلم: { [studentId]: { name, qScores: { "1": 1, "2": 0.5 ... } } }
     let studentScoreRecords = {};
-
-    // بنك الإجابات
     let answerKeys = {};
 
-    // مصفوفة المساعدين الأذكياء العشرة
     let aiAgents = Array.from({ length: MAX_CONCURRENT_AGENTS }, (_, idx) => ({
       id: idx + 1,
       busy: false,
@@ -767,6 +762,52 @@
       }
     });
 
+    // ==================== رسم مربع أحمر وظل أحمر على الإجابة الصحيحة في الصورة ====================
+    function drawRedHighlightOnImage(imageDataUrl, box2d) {
+      return new Promise((resolve) => {
+        if (!imageDataUrl || !Array.isArray(box2d) || box2d.length !== 4) {
+          resolve(imageDataUrl);
+          return;
+        }
+        const [ymin, xmin, ymax, xmax] = box2d.map(Number);
+        if ([ymin, xmin, ymax, xmax].some(v => isNaN(v)) || ymax <= ymin || xmax <= xmin) {
+          resolve(imageDataUrl);
+          return;
+        }
+
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+
+          // رسم الصورة الأصلية أولاً
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          // تحويل إحداثيات Gemini (0 إلى 1000) إلى إحداثيات البكسل
+          const pad = 6;
+          const x = Math.max(0, (xmin / 1000) * canvas.width - pad);
+          const y = Math.max(0, (ymin / 1000) * canvas.height - pad);
+          const w = Math.min(canvas.width - x, ((xmax - xmin) / 1000) * canvas.width + pad * 2);
+          const h = Math.min(canvas.height - y, ((ymax - ymin) / 1000) * canvas.height + pad * 2);
+
+          // رسم ظل أحمر شفاف فوق الإجابة الصحيحة
+          ctx.fillStyle = "rgba(220, 38, 38, 0.24)";
+          ctx.fillRect(x, y, w, h);
+
+          // رسم إطار / مربع أحمر بارز حول الإجابة الصحيحة
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = Math.max(3, Math.round(canvas.width * 0.006));
+          ctx.strokeRect(x, y, w, h);
+
+          resolve(canvas.toDataURL("image/jpeg", 0.65));
+        };
+        img.onerror = () => resolve(imageDataUrl);
+        img.src = imageDataUrl;
+      });
+    }
+
     // ==================== إدارة المساعدين الأذكياء العشرة ====================
     function initAgentsGridUI() {
       const grid = document.getElementById("agentsPoolGrid");
@@ -836,12 +877,10 @@
         const aiResult = await evaluateSubmissionMaster(data, agent.id);
         updateSubmissionWithAIResult(subId, data, aiResult, agent.id);
 
-        // رصد الدرجة في سجل الطالب (فقط إذا كانت المشاركة إجابة وليست مجرد استفسار، أو رصد درجتها)
         if (typeof aiResult.score === "number" && !aiResult.isInquiryOnly) {
           recordStudentQuestionScore(data.studentId, data.studentName, data.questionNum, aiResult.score);
         }
 
-        // إرسال الرد الفوري للطالب (دون كشف الدرجة الكلية إلا بعد انتهاء الاختبار)
         if (document.getElementById("autoReplyToggle").checked) {
           sendDirectMessageToStudent(data.studentId, aiResult.autoReplyText, aiResult.modelImages);
         }
@@ -928,7 +967,6 @@
         phaseBadge.innerText = "🏁 انتهى الاختبار — تم إعلان الدرجات النهائية (من 20) للطلاب";
       }
 
-      // إرسال الدرجة النهائية لكل طالب على حدة
       const allStudentIds = new Set([...Object.keys(connectedStudents), ...Object.keys(studentScoreRecords)]);
       allStudentIds.forEach(stId => {
         const total = calculateTotalScoreOutOf20(stId);
@@ -1050,13 +1088,13 @@
 
       gallery.innerHTML = currentKeyImagesList.map((imgSrc, idx) => `
         <div class="thumb-card">
-          <img src="${imgSrc}" onclick="window.open(this.src)" title="نموذج رقم (${idx + 1})" />
-          <div class="thumb-label">نموذج رقم (${idx + 1})</div>
+          <img src="${imgSrc}" onclick="window.open(this.src)" title="صورة نموذج (${idx + 1})" />
+          <div class="thumb-label">صورة (${idx + 1})</div>
           <button type="button" class="thumb-del" onclick="removeKeyImageAt(${idx})" title="حذف">×</button>
         </div>
       `).join("");
 
-      countTxt.innerText = `✅ عدد النماذج المصورة لهذا السؤال: (${currentKeyImagesList.length}) نموذج مرقّم`;
+      countTxt.innerText = `✅ عدد صور النماذج المرفقة لهذا السؤال: (${currentKeyImagesList.length}) صورة`;
     }
 
     function removeKeyImageAt(index) {
@@ -1129,7 +1167,7 @@
       await persistAnswerBank();
       loadKeyFormForQuestion();
       event.target.value = "";
-      alert(`✅ تم رفع وترقيم (${processed}) نموذج إجابة بنجاح في بنك الإجابات!`);
+      alert(`✅ تم رفع (${processed}) صورة نموذج إجابة بنجاح في بنك الإجابات!`);
     }
 
     function exportBankJSON() {
@@ -1182,7 +1220,7 @@
       }
     }
 
-    // ==================== محرك التصحيح الذكي + الإرشاد برقم النموذج (1، 2، 3، 4) ====================
+    // ==================== محرك التصحيح الذكي (1-4 / أ-د / التظليل بالمربع الأحمر) ====================
     function extractBase64Data(dataUrl) {
       const parts = dataUrl.split(",");
       const mimeMatch = parts[0].match(/:(.*?);/);
@@ -1196,703 +1234,4 @@
       if (kind === "question") return true;
       if (kind === "answer") return false;
       if (!text) return false;
-      const inquiryPatterns = ["؟", "?", "ما هو", "ما هي", "ما رقم", "اي نموذج", "أي نموذج", "وضح", "اشرح", "كيف", "لماذا", "هل الاجابة", "هل الإجابة", "استفسار", "سؤال"];
-      return inquiryPatterns.some(p => text.includes(p));
-    }
-
-    async function gradeWithGeminiVision(submission, key, apiKey, agentId) {
-      const qNum = submission.questionNum;
-      const maxScore = key.maxScore || 1;
-      const questionPrompt = document.getElementById("questionPromptInput").value.trim();
-      const modelImages = key.images || [];
-      const numberedTextModels = (key.text || "").split("\n").map(s => s.trim()).filter(Boolean);
-
-      const parts = [];
-      let instructions = `أنت المساعد الذكي رقم #${agentId} في نظام الامتحانات.
-مهمتك تحليل مشاركة الطالب ومطابقتها بنماذج الإجابات المرقمة في بنك الإجابات لهذا السؤال.
-
-قواعد حاسمة يجب الالتزام بها حرفياً:
-1. حدد نوع مشاركة الطالب (نوع الاختيار المرسل من الطالب: "${submission.kind || "auto"}"):
-   - **الحالة أ (إذا كانت مشاركة الطالب إجابة على السؤال):** قارنها بنماذج البنك (النصية والمصورة).
-     * إذا كانت الإجابة صحيحة ومطابقة لأي نموذج، يجب أن تبدأ رسالة الطالب بعبارة: "✅ اجابتك صحيحة" وتمنحه الدرجة الكاملة (${maxScore}).
-     * إذا كانت غير صحيحة أو ناقصة، وضح له ذلك بلطف وأرشده إلى رقم النموذج الصحيح (مثلاً: "الاجابة الصحيحة رقم (1)" أو "(2)" أو "(3)" أو "(4)").
-   - **الحالة ب (إذا كانت مشاركة الطالب سؤالاً أو استفساراً):** حلل سؤاله وطابقه بنماذج الإجابة المرفوعة في بنك الإجابات، وأرشده بحيث تحتوي رسالتك بوضوح تام على الصيغة الدقيقة:
-     "الاجابة الصحيحة رقم (1)" أو "الاجابة الصحيحة رقم (2)" أو "الاجابة الصحيحة رقم (3)" أو "الاجابة الصحيحة رقم (4)" (حسب رقم النموذج المطابق في البنك) مع شرح مبسط.
-2. لا تذكر الدرجة الرقمية النهائية للطالب في الرسالة؛ لأن الدرجة النهائية من 20 تُعلن فقط بعد انتهاء الاختبار.
-
-بيانات السؤال من بنك الإجابات:
-- رقم السؤال: ${qNum}
-${questionPrompt ? `- نص السؤال: ${questionPrompt}` : ""}
-- الدرجة المخصصة للسؤال: ${maxScore}
-- النماذج النصية المرقمة في البنك:
-${numberedTextModels.length ? numberedTextModels.map((t, i) => `  * نموذج رقم (${i + 1}): ${t}`).join("\n") : "  (لا توجد نصوص، اعتمد على الصور المرقمة أدناه)"}
-- عدد الصور النموذجية المرقمة المرفقة: ${modelImages.length}
-- نص مشاركة الطالب: ${submission.text ? submission.text : "(الطالب أرسل صورة)"}
-
-أعد الرد بصيغة JSON فقط بهذا الهيكل:
-{
-  "isInquiry": false,
-  "isCorrect": true,
-  "matchedModelNumber": 1,
-  "score": ${maxScore},
-  "transcribedText": "ملخص ما كتبه أو صوّره الطالب",
-  "studentMessage": "الرسالة التي ستظهر للطالب مباشرة وفق القواعد أعلاه (ابدأ بـ 'اجابتك صحيحة' إذا كانت إجابة صحيحة، أو اذكر 'الاجابة الصحيحة رقم (X)' إذا كان استفساراً أو تصحيحاً)",
-  "teacherSummary": "تقرير مختصر للمعلم يوضح حالة الإجابة والدرجة المرصودة"
-}`;
-
-      parts.push({ text: instructions });
-
-      modelImages.forEach((imgUrl, idx) => {
-        const parsedImg = extractBase64Data(imgUrl);
-        parts.push({ text: `صورة النموذج رقم (${idx + 1}) في بنك الإجابات:` });
-        parts.push({ inlineData: { mimeType: parsedImg.mimeType, data: parsedImg.data } });
-      });
-
-      if (submission.image) {
-        const studentImg = extractBase64Data(submission.image);
-        parts.push({ text: "صورة مشاركة الطالب (إجابة أو استفسار):" });
-        parts.push({ inlineData: { mimeType: studentImg.mimeType, data: studentImg.data } });
-      }
-
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.15 }
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error("خطأ API: " + response.status);
-      }
-
-      const result = await response.json();
-      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      const parsed = JSON.parse(rawText);
-
-      const isInquiry = Boolean(parsed.isInquiry) || submission.kind === "question";
-      const isCorrect = Boolean(parsed.isCorrect);
-      const modelNum = Number(parsed.matchedModelNumber) || 1;
-      const safeScore = isInquiry ? null : Math.min(maxScore, Math.max(0, Number(parsed.score) || 0));
-
-      // ضمان وجود العبارات المطلوبة بدقة في رسالة الطالب
-      let finalStudentMsg = (parsed.studentMessage || "").trim();
-      if (!isInquiry && isCorrect && !finalStudentMsg.includes("اجابتك صحيحة") && !finalStudentMsg.includes("إجابتك صحيحة")) {
-        finalStudentMsg = `✅ اجابتك صحيحة! (مطابقة للنموذج رقم ${modelNum}). ${finalStudentMsg}`;
-      } else if ((isInquiry || !isCorrect) && !finalStudentMsg.includes(`رقم (${modelNum})`)) {
-        finalStudentMsg = `${finalStudentMsg} — الاجابة الصحيحة رقم (${modelNum}).`;
-      }
-
-      // اختيار صورة النموذج المطابق (أو جميع صور السؤال) لإرسالها للطالب
-      let imgsToSend = [];
-      if (document.getElementById("sendModelImageAutoToggle").checked && modelImages.length > 0) {
-        if (modelImages[modelNum - 1]) {
-          imgsToSend = [modelImages[modelNum - 1]];
-        } else {
-          imgsToSend = modelImages;
-        }
-      }
-
-      return {
-        isInquiryOnly: isInquiry,
-        score: safeScore,
-        maxScore: maxScore,
-        summaryText: `✨ [مساعد #${agentId} — Gemini AI] ${isInquiry ? "❓ استفسار طالب" : (isCorrect ? "✅ إجابة صحيحة" : "⚠️ إجابة غير مطابقة")} | النموذج المطابق: رقم (${modelNum}) ${!isInquiry ? `| الدرجة المرصودة: (${safeScore} / ${maxScore})` : ""} | ${parsed.teacherSummary || ""}`,
-        autoReplyText: `🤖 المساعد الذكي (سؤال ${qNum}): ${finalStudentMsg}`,
-        modelImages: imgsToSend
-      };
-    }
-
-    function normalizeArabic(str) {
-      if (!str) return "";
-      return str.toLowerCase().replace(/[\u064B-\u065F]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^\w\s\u0600-\u06FF0-9.]/g, " ").replace(/\s+/g, " ").trim();
-    }
-
-    function evaluateFallbackLocal(submission, key, agentId) {
-      const modelImages = key.images || [];
-      const alternatives = (key.text || "").split("\n").map(s => s.trim()).filter(Boolean);
-      const isInquiry = detectIfInquiryLocally(submission.text || "", submission.kind);
-      const studentTextNorm = normalizeArabic(submission.text || "");
-
-      let bestModelIndex = 1;
-      let bestRatio = 0;
-
-      if (alternatives.length > 0 && studentTextNorm) {
-        alternatives.forEach((alt, idx) => {
-          const altNorm = normalizeArabic(alt);
-          const keyTokens = altNorm.split(" ").filter(w => w.length > 1);
-          const studentTokens = new Set(studentTextNorm.split(" "));
-          let matched = 0;
-          keyTokens.forEach(t => { if (studentTokens.has(t) || studentTextNorm.includes(t)) matched++; });
-          const ratio = keyTokens.length ? matched / keyTokens.length : 0;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestModelIndex = idx + 1;
-          }
-        });
-      }
-
-      const sendImgs = document.getElementById("sendModelImageAutoToggle").checked
-        ? (modelImages[bestModelIndex - 1] ? [modelImages[bestModelIndex - 1]] : modelImages)
-        : [];
-
-      if (isInquiry) {
-        return {
-          isInquiryOnly: true,
-          score: null,
-          summaryText: `[مساعد #${agentId}] ❓ استفسار طالب — تم إرشاده إلى: الاجابة الصحيحة رقم (${bestModelIndex}).`,
-          autoReplyText: `🤖 المساعد الذكي (سؤال ${submission.questionNum}): بعد تحليل استفسارك ومطابقته ببنك الإجابات، الاجابة الصحيحة رقم (${bestModelIndex}).`,
-          modelImages: sendImgs
-        };
-      }
-
-      const isCorrect = bestRatio >= 0.75;
-      const earned = isCorrect ? (key.maxScore || 1) : (bestRatio >= 0.4 ? (key.maxScore || 1) / 2 : 0);
-
-      return {
-        isInquiryOnly: false,
-        score: earned,
-        maxScore: key.maxScore || 1,
-        summaryText: `[مساعد #${agentId}] ${isCorrect ? "✅ إجابة صحيحة" : "⚠️ غير مطابقة"} (${Math.round(bestRatio * 100)}%) — الدرجة المرصودة: ${earned} / ${key.maxScore || 1}`,
-        autoReplyText: isCorrect
-          ? `✅ اجابتك صحيحة! (مطابقة للنموذج رقم ${bestModelIndex} في بنك الإجابات). ستظهر درجتك النهائية من 20 بعد انتهاء الاختبار.`
-          : `🤖 المساعد الذكي (سؤال ${submission.questionNum}): إجابتك غير مطابقة، راجع بنك الإجابات: الاجابة الصحيحة رقم (${bestModelIndex}).`,
-        modelImages: sendImgs
-      };
-    }
-
-    async function evaluateSubmissionMaster(submission, agentId) {
-      const key = answerKeys[submission.questionNum];
-      if (!key) {
-        return {
-          isInquiryOnly: false,
-          score: null,
-          summaryText: `[مساعد #${agentId}] السؤال رقم (${submission.questionNum}) غير مضاف في بنك الإجابات بعد.`,
-          autoReplyText: `✅ تم استلام مشاركتك في السؤال رقم (${submission.questionNum}) وبانتظار مراجعة المعلم.`,
-          modelImages: []
-        };
-      }
-
-      const apiKey = localStorage.getItem("khal_gemini_api_key");
-      if (apiKey) {
-        try {
-          return await gradeWithGeminiVision(submission, key, apiKey, agentId);
-        } catch (err) {
-          const fallback = evaluateFallbackLocal(submission, key, agentId);
-          fallback.summaryText = `⚠️ (${err.message}) — ` + fallback.summaryText;
-          return fallback;
-        }
-      } else {
-        return evaluateFallbackLocal(submission, key, agentId);
-      }
-    }
-
-    // ==================== الكاميرا والضغط ====================
-    async function openCamera(role) {
-      try {
-        closeCamera(role);
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: role === "student" ? { ideal: "environment" } : "user", width: { ideal: 1024 } },
-          audio: false
-        });
-        streams[role] = stream;
-        document.getElementById(role + "Video").srcObject = stream;
-        document.getElementById(role + "CameraArea").classList.remove("hidden");
-      } catch (err) {
-        alert("استخدم زر اختيار الصور المجاور.");
-      }
-    }
-
-    function closeCamera(role) {
-      if (streams[role]) {
-        streams[role].getTracks().forEach(t => t.stop());
-        streams[role] = null;
-      }
-      const area = document.getElementById(role + "CameraArea");
-      if (area) area.classList.add("hidden");
-    }
-
-    function compressCanvasImage(sourceWidth, sourceHeight, drawFn) {
-      const canvas = document.createElement("canvas");
-      const maxDim = 800;
-      const scale = Math.min(1, maxDim / Math.max(sourceWidth, sourceHeight));
-      canvas.width = Math.round(sourceWidth * scale);
-      canvas.height = Math.round(sourceHeight * scale);
-      const ctx = canvas.getContext("2d");
-      drawFn(ctx, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.55);
-    }
-
-    function capturePhoto(role) {
-      const video = document.getElementById(role + "Video");
-      if (!video.videoWidth) return;
-      const base64 = compressCanvasImage(video.videoWidth, video.videoHeight, (ctx, w, h) => {
-        ctx.drawImage(video, 0, 0, w, h);
-      });
-
-      if (role === "key") {
-        currentKeyImagesList.push(base64);
-        renderKeyImagesGallery();
-      } else {
-        setSingleCompressedPreview(role, base64);
-      }
-      closeCamera(role);
-    }
-
-    async function handleSingleFileUpload(event, role) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const base64 = await fileToCompressedBase64(file);
-      setSingleCompressedPreview(role, base64);
-    }
-
-    function setSingleCompressedPreview(role, base64) {
-      singleCompressedImages[role] = base64;
-      const kb = Math.round((base64.length * 3) / 4 / 1024);
-      document.getElementById(role + "PreviewImg").src = base64;
-      document.getElementById(role + "SizeText").innerText = `✅ مضغوطة وجاهزة (${kb} كيلوبايت)`;
-      document.getElementById(role + "PhotoPreview").classList.remove("hidden");
-    }
-
-    function clearSinglePhoto(role) {
-      singleCompressedImages[role] = null;
-      const prev = document.getElementById(role + "PhotoPreview");
-      if (prev) prev.classList.add("hidden");
-    }
-
-    // ==================== منطق المعلم ====================
-    function startAsTeacher() {
-      sessionStorage.setItem("khal_role", "teacher");
-      document.getElementById("roleSelection").classList.add("hidden");
-      document.getElementById("teacherPanel").classList.remove("hidden");
-
-      const savedCode = sessionStorage.getItem("khal_exam_room");
-      if (savedCode) {
-        roomCode = savedCode;
-      } else {
-        roomCode = Math.floor(100000 + Math.random() * 900000).toString();
-        sessionStorage.setItem("khal_exam_room", roomCode);
-      }
-
-      document.getElementById("roomCodeDisplay").innerText = roomCode;
-      const baseUrl = window.location.protocol === "file:" ? PRODUCTION_URL : (window.location.origin + window.location.pathname);
-      document.getElementById("inviteLinkInput").value = `${baseUrl}?room=${roomCode}`;
-
-      const baseTopic = `khal5060/smartexam/${roomCode}`;
-      client = mqtt.connect(BROKER_URL, {
-        clientId: "t-" + roomCode + "-" + Math.random().toString(16).substring(2, 6),
-        clean: false,
-        keepalive: 30,
-        reconnectPeriod: 2000
-      });
-
-      client.on("connect", () => {
-        const statusEl = document.getElementById("teacherStatus");
-        statusEl.className = "status-badge status-online";
-        statusEl.innerText = "🟢 متصل وجاهز";
-        client.subscribe(`${baseTopic}/to_teacher`);
-        broadcastExamState();
-      });
-
-      client.on("reconnect", () => {
-        const statusEl = document.getElementById("teacherStatus");
-        statusEl.className = "status-badge status-connecting";
-        statusEl.innerText = "🟡 جاري استعادة الاتصال...";
-      });
-
-      client.on("message", (topic, message) => {
-        try {
-          const data = JSON.parse(message.toString());
-          if (data.type === "join") {
-            connectedStudents[data.studentId] = data.name;
-            updateConnectedStudentsUI();
-            broadcastExamState();
-          } else if (data.type === "submission") {
-            connectedStudents[data.studentId] = data.studentName;
-            updateConnectedStudentsUI();
-
-            const subId = "sub-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
-            submissionsStore[subId] = data;
-
-            renderSubmissionPlaceholder(subId, data);
-            enqueueForAIAgents(subId, data);
-          }
-        } catch (e) {}
-      });
-    }
-
-    function sendDirectMessageToStudent(targetStudentId, text, imagesArray = []) {
-      if (!client || !client.connected) return;
-      const imgs = Array.isArray(imagesArray) ? imagesArray : (imagesArray ? [imagesArray] : []);
-      const payload = JSON.stringify({
-        type: "teacher_feedback",
-        target: targetStudentId,
-        text: text,
-        images: imgs,
-        time: new Date().toLocaleTimeString("ar-EG")
-      });
-      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { qos: 0 });
-    }
-
-    function copyInviteLink() {
-      const input = document.getElementById("inviteLinkInput");
-      input.select();
-      navigator.clipboard.writeText(input.value);
-      alert("تم نسخ رابط الامتحان!");
-    }
-
-    function updateConnectedStudentsUI() {
-      const list = document.getElementById("connectedStudentsList");
-      const names = Object.values(connectedStudents);
-      document.getElementById("studentsCount").innerText = names.length;
-      if (names.length === 0) {
-        list.innerHTML = "في انتظار انضمام الطلاب...";
-        return;
-      }
-      list.innerHTML = names.map(n => `<span class="student-chip">👨‍🎓 ${escapeHtml(n)}</span>`).join("");
-    }
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60).toString().padStart(2, "0");
-      const s = (sec % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function startExamTimer() {
-      if (timerInterval) return;
-      examFinished = false;
-      timerRunning = true;
-      broadcastExamState();
-      timerInterval = setInterval(() => {
-        if (totalSeconds > 0) {
-          totalSeconds--;
-          document.getElementById("teacherTimerDisplay").innerText = formatTime(totalSeconds);
-        } else {
-          finishExamAndPublishScores(true);
-        }
-      }, 1000);
-    }
-
-    function pauseExamTimer() {
-      timerRunning = false;
-      clearInterval(timerInterval);
-      timerInterval = null;
-      broadcastExamState();
-    }
-
-    function resetExamTimer() {
-      pauseExamTimer();
-      examFinished = false;
-      totalSeconds = 40 * 60;
-      document.getElementById("teacherTimerDisplay").innerText = formatTime(totalSeconds);
-      const phaseBadge = document.getElementById("examPhaseBadge");
-      if (phaseBadge) {
-        phaseBadge.className = "status-badge status-connecting";
-        phaseBadge.innerText = "⏳ الاختبار جارٍ (الدرجات مخفية عن الطلاب حتى الانتهاء)";
-      }
-      broadcastExamState();
-    }
-
-    function changeQuestion(delta) {
-      currentQuestion = Math.min(20, Math.max(1, currentQuestion + delta));
-      document.getElementById("currentQNum").innerText = currentQuestion;
-      broadcastExamState();
-    }
-
-    function broadcastExamState() {
-      if (!client || !client.connected) return;
-      const payload = JSON.stringify({
-        type: "exam_state",
-        question: currentQuestion,
-        prompt: document.getElementById("questionPromptInput").value,
-        seconds: totalSeconds,
-        running: timerRunning,
-        finished: examFinished
-      });
-      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { retain: true, qos: 0 });
-    }
-
-    function sendTeacherBroadcastMessage() {
-      const note = document.getElementById("teacherBroadcastNote").value.trim();
-      const img = singleCompressedImages.teacher;
-      if (!note && !img) {
-        alert("اكتب رسالة أو التقط صورة أولاً.");
-        return;
-      }
-      const payload = JSON.stringify({
-        type: "teacher_feedback",
-        target: "all",
-        text: note || "صورة توضيحية من المعلم:",
-        images: img ? [img] : [],
-        time: new Date().toLocaleTimeString("ar-EG")
-      });
-      client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { qos: 0 });
-      document.getElementById("teacherBroadcastNote").value = "";
-      clearSinglePhoto("teacher");
-      alert("تم الإرسال لجميع الطلاب بنجاح!");
-    }
-
-    function renderSubmissionPlaceholder(subId, data) {
-      const container = document.getElementById("submissionsList");
-      if (container.querySelector("p")) container.innerHTML = "";
-
-      const key = answerKeys[data.questionNum] || { images: [], maxScore: 1 };
-      const keyImgsHtml = (key.images || []).map((src, idx) =>
-        `<div style="display:inline-block; text-align:center; margin-left:6px;">
-          <img src="${src}" onclick="window.open(this.src)" title="نموذج رقم (${idx + 1})" />
-          <div style="font-size:0.75rem; font-weight:bold; color:#6d28d9;">نموذج رقم (${idx + 1})</div>
-        </div>`
-      ).join("");
-
-      const kindTag = data.kind === "question" ? "❓ استفسار" : (data.kind === "answer" ? "✍️ إجابة" : "🔍 مشاركة");
-
-      const div = document.createElement("div");
-      div.id = subId;
-      div.className = "submission-item";
-      div.innerHTML = `
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-          <strong>👨‍🎓 الطالب: ${escapeHtml(data.studentName)} — [${kindTag} | سؤال ${escapeHtml(data.questionNum)}] <span id="badge-${subId}"></span></strong>
-          <span style="color:var(--muted); font-size:0.85rem;">🕒 ${new Date().toLocaleTimeString("ar-EG")}</span>
-        </div>
-
-        <div id="ai-banner-${subId}" class="ai-analysis-banner">
-          ⏳ <strong>في قائمة الانتظار لتخصيص مساعد ذكي...</strong>
-        </div>
-
-        <div class="compare-grid">
-          <div class="compare-box">
-            <strong style="color:var(--primary);">✍️ مشاركة الطالب:</strong>
-            ${data.text ? `<p style="margin:6px 0;">${escapeHtml(data.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(مشاركة مصورة)</p>`}
-            ${data.image ? `<img src="${data.image}" onclick="window.open(this.src)" title="اضغط للتكبير" />` : ""}
-          </div>
-
-          <div class="compare-box" style="background:#f5f3ff;">
-            <strong style="color:var(--purple);">🏦 النماذج المرقمة في بنك الإجابات (س${escapeHtml(data.questionNum)}):</strong>
-            ${key.text ? `<p style="margin:6px 0; white-space:pre-line;">${escapeHtml(key.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(لا يوجد نص في البنك)</p>`}
-            ${keyImgsHtml}
-          </div>
-        </div>
-
-        <div class="feedback-box">
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            <button class="btn-purple" style="padding:5px 10px; font-size:0.82rem;" onclick="regradeSubmission('${subId}')">🔄 إعادة التحليل والتصحيح</button>
-            <button class="btn-success" style="padding:5px 10px; font-size:0.82rem;" onclick="manualSetScore('${data.studentId}', '${escapeHtml(data.studentName)}', '${data.questionNum}', ${key.maxScore || 1}, ${key.maxScore || 1})">✅ رصد درجة كاملة (${key.maxScore || 1})</button>
-            <button class="btn-warning" style="padding:5px 10px; font-size:0.82rem;" onclick="manualSetScore('${data.studentId}', '${escapeHtml(data.studentName)}', '${data.questionNum}', ${(key.maxScore || 1)/2}, ${key.maxScore || 1})">👍 رصد نصف درجة (${(key.maxScore || 1)/2})</button>
-            <button class="btn-danger" style="padding:5px 10px; font-size:0.82rem;" onclick="manualSetScore('${data.studentId}', '${escapeHtml(data.studentName)}', '${data.questionNum}', 0, ${key.maxScore || 1})">❌ رصد صفر (0)</button>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" id="reply-${subId}" placeholder="أرسل رسالة إرشاد إضافية لهذا الطالب..." style="margin:0; flex:1;" />
-            <button class="btn-primary" onclick="sendPrivateFeedback('${data.studentId}', 'reply-${subId}')">💬 إرسال</button>
-          </div>
-        </div>
-      `;
-      container.prepend(div);
-    }
-
-    function updateSubmissionWithAIResult(subId, data, aiResult, agentId) {
-      const banner = document.getElementById(`ai-banner-${subId}`);
-      const badge = document.getElementById(`badge-${subId}`);
-      if (banner) {
-        banner.innerHTML = `<strong>${escapeHtml(aiResult.summaryText)}</strong>`;
-      }
-      if (badge && document.getElementById("autoReplyToggle").checked) {
-        badge.innerHTML = `<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:6px; font-size:0.8rem;">✅ ردّ المساعد #${agentId} تلقائياً</span>`;
-      }
-    }
-
-    function regradeSubmission(subId) {
-      const data = submissionsStore[subId];
-      if (!data) return;
-      enqueueForAIAgents(subId, data);
-    }
-
-    function manualSetScore(stId, stName, qNum, score, maxScore) {
-      recordStudentQuestionScore(stId, stName, qNum, score);
-      alert(`✅ تم تعديل ورصد درجة (${score} من ${maxScore}) للطالب ${stName} في السؤال (${qNum}) ضمن كشف الدرجات من 20.`);
-    }
-
-    function sendPrivateFeedback(targetStudentId, inputId) {
-      const input = document.getElementById(inputId);
-      const text = input.value.trim();
-      if (!text) return;
-      sendDirectMessageToStudent(targetStudentId, text, []);
-      input.value = "";
-      input.placeholder = "✅ تم إرسال الرسالة للطالب بنجاح!";
-    }
-
-    function clearSubmissions() {
-      submissionsStore = {};
-      document.getElementById("submissionsList").innerHTML = '<p style="color:var(--muted);">لم يقم أي طالب بإرسال إجابات بعد.</p>';
-    }
-
-    // ==================== منطق الطالب ====================
-    function showStudentLogin() {
-      document.getElementById("roleSelection").classList.add("hidden");
-      document.getElementById("studentLoginCard").classList.remove("hidden");
-    }
-
-    function syncStudentLocalTimer(seconds, running) {
-      clearInterval(studentLocalTimer);
-      let sec = seconds;
-      document.getElementById("studentTimerDisplay").innerText = formatTime(sec);
-      if (running) {
-        studentLocalTimer = setInterval(() => {
-          if (sec > 0) {
-            sec--;
-            document.getElementById("studentTimerDisplay").innerText = formatTime(sec);
-          } else {
-            clearInterval(studentLocalTimer);
-          }
-        }, 1000);
-      }
-    }
-
-    function connectStudentToTeacher(isAutoRestore = false) {
-      const name = document.getElementById("studentNameInput").value.trim();
-      const code = document.getElementById("studentRoomInput").value.trim();
-
-      if (!name || !code) {
-        if (!isAutoRestore) alert("يرجى كتابة اسمك بالكامل وكود الغرفة.");
-        return;
-      }
-
-      studentName = name;
-      roomCode = code;
-
-      sessionStorage.setItem("khal_role", "student");
-      sessionStorage.setItem("khal_st_name", studentName);
-      sessionStorage.setItem("khal_st_room", roomCode);
-
-      document.getElementById("roleSelection").classList.add("hidden");
-      document.getElementById("studentLoginCard").classList.add("hidden");
-      document.getElementById("studentExamPanel").classList.remove("hidden");
-      document.getElementById("displayStudentName").innerText = studentName;
-
-      const baseTopic = `khal5060/smartexam/${roomCode}`;
-      client = mqtt.connect(BROKER_URL, {
-        clientId: studentId + "-" + Math.random().toString(16).substring(2, 5),
-        clean: true,
-        keepalive: 30,
-        reconnectPeriod: 2000
-      });
-
-      client.on("connect", () => {
-        const badge = document.getElementById("studentConnBadge");
-        badge.className = "status-badge status-online";
-        badge.innerText = "متصل بالامتحان ✅";
-
-        client.subscribe(`${baseTopic}/to_students`);
-        client.publish(`${baseTopic}/to_teacher`, JSON.stringify({
-          type: "join",
-          studentId: studentId,
-          name: studentName
-        }), { qos: 0 });
-      });
-
-      client.on("reconnect", () => {
-        const badge = document.getElementById("studentConnBadge");
-        if (badge) {
-          badge.className = "status-badge status-connecting";
-          badge.innerText = "🟡 جاري استعادة الاتصال...";
-        }
-      });
-
-      client.on("message", (topic, message) => {
-        try {
-          const data = JSON.parse(message.toString());
-          if (data.type === "exam_state") {
-            document.getElementById("studentCurrentQ").innerText = data.question;
-            document.getElementById("answerQuestionNum").value = data.question;
-            if (data.prompt) {
-              document.getElementById("studentQuestionText").innerText = data.prompt;
-            }
-            if (typeof data.seconds === "number") {
-              syncStudentLocalTimer(data.seconds, data.running);
-            }
-          } else if (data.type === "exam_finished_score") {
-            if (data.target === studentId) {
-              const banner = document.getElementById("studentFinalResultBanner");
-              banner.classList.remove("hidden");
-              document.getElementById("studentFinalScoreText").innerText = `${data.totalScore} / ${data.maxScore} درجة`;
-              document.getElementById("studentFinalDetailsText").innerText =
-                `تم تصحيح (${data.answeredCount}) سؤالاً ومطابقتها ببنك الإجابات بنجاح.`;
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-          } else if (data.type === "teacher_feedback") {
-            if (data.target === "all" || data.target === studentId) {
-              const card = document.getElementById("studentFeedbackCard");
-              const list = document.getElementById("studentFeedbackList");
-              card.classList.remove("hidden");
-
-              const imgs = Array.isArray(data.images) ? data.images : (data.image ? [data.image] : []);
-              const imgsHtml = imgs.map(src => `<img src="${src}" onclick="window.open(this.src)" style="max-width:100%; max-height:260px; border-radius:8px; margin-top:6px; margin-left:6px; cursor:zoom-in;" />`).join("");
-
-              const isSuccessMsg = (data.text || "").includes("اجابتك صحيحة") || (data.text || "").includes("إجابتك صحيحة");
-              const boxBg = isSuccessMsg ? "#dcfce7" : "#f8fafc";
-              const boxBorder = isSuccessMsg ? "2px solid #16a34a" : "1px solid #cbd5e1";
-
-              const msgDiv = document.createElement("div");
-              msgDiv.style.cssText = `padding:12px; border:${boxBorder}; background:${boxBg}; border-radius:8px; margin-bottom:8px;`;
-              msgDiv.innerHTML = `
-                <p style="margin:0; font-size:1rem; font-weight:600;"><strong>(${data.time}):</strong> ${escapeHtml(data.text)}</p>
-                ${imgsHtml}
-              `;
-              list.prepend(msgDiv);
-            }
-          }
-        } catch (e) {}
-      });
-    }
-
-    function submitStudentAnswer() {
-      const qNum = document.getElementById("answerQuestionNum").value;
-      const kind = document.getElementById("submissionKindSelect").value;
-      const text = document.getElementById("answerTextInput").value.trim();
-      const image = singleCompressedImages.student;
-
-      if (!text && !image) {
-        alert("يرجى كتابة إجابتك أو استفسارك، أو التقاط صورة أولاً.");
-        return;
-      }
-
-      if (!client || !client.connected) {
-        alert("⚠️ الشبكة متقطعة حالياً، انتظر 3 ثوانٍ حتى تعود الشارة الخضراء ثم اضغط إرسال.");
-        return;
-      }
-
-      const btn = document.getElementById("submitBtn");
-      btn.disabled = true;
-      btn.innerText = "⏳ جاري الإرسال للمساعد الذكي...";
-
-      const payload = JSON.stringify({
-        type: "submission",
-        studentId: studentId,
-        studentName: studentName,
-        questionNum: qNum,
-        kind: kind,
-        text: text,
-        image: image
-      });
-
-      client.publish(`khal5060/smartexam/${roomCode}/to_teacher`, payload, { qos: 0 }, (err) => {
-        btn.disabled = false;
-        btn.innerText = "🚀 إرسال الآن";
-        if (!err) {
-          document.getElementById("answerTextInput").value = "";
-          clearSinglePhoto("student");
-        } else {
-          alert("تعذر الإرسال، حاول مرة أخرى.");
-        }
-      });
-    }
-
-    function escapeHtml(str) {
-      if (!str) return "";
-      return str.toString().replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-      }[m]));
-    }
-  </script>
-</body>
-</html>
+      const inquiryPatterns = ["؟", "?",
