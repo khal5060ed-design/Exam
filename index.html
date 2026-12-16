@@ -133,7 +133,7 @@
     <!-- إعداد مفاتيح Gemini API -->
     <div class="card">
       <h3>مفاتيح المساعدين الأذكياء (حتى 10 مفاتيح Gemini API)</h3>
-      <p style="font-size:13px; color:#475569; margin:0 0 8px 0;">يتم حفظ المفاتيح تلقائياً في متصفحك وتوزيع العمل بينها بنظام الطابور لمنع التجميد.</p>
+      <p style="font-size:13px; color:#475569; margin:0 0 8px 0;">يتم حفظ المفاتيح تلقائياً في متصفحك واكتشاف النماذج المتاحة لكل مفتاح تلقائياً.</p>
       <div id="apiKeysContainer" class="grid-keys"></div>
       <button onclick="saveApiKeys()" class="btn-success" style="margin-top:10px;">حفظ المفاتيح</button>
     </div>
@@ -246,6 +246,7 @@
   let activeWorkers = 0;
   const MAX_CONCURRENT_WORKERS = 2;
   let keyRoundRobinIndex = 0;
+  let cachedModelsByKey = {}; // تخزين النماذج المكتشفة لكل مفتاح
 
   let studentId = "stu_" + Math.random().toString(36).substring(2, 9);
   let studentName = "";
@@ -284,6 +285,7 @@
 
   function saveApiKeys() {
     apiKeys = [];
+    cachedModelsByKey = {};
     for (let i = 0; i < 10; i++) {
       const v = document.getElementById(`apiKey_${i}`).value.trim();
       if (v) apiKeys.push(v);
@@ -489,31 +491,81 @@
     }
   }
 
-  async function callGeminiWithFallback(apiKey, requestBody) {
-    // قائمة النماذج مرتبة من الأحدث للأكثر استقراراً لتفادي خطأ 404 نهائياً
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  // اكتشاف النماذج الفعالة تلقائياً في مفتاحك عبر ListModels
+  async function getAvailableModelsForKey(apiKey) {
+    if (cachedModelsByKey[apiKey] && cachedModelsByKey[apiKey].length > 0) {
+      return cachedModelsByKey[apiKey];
+    }
+
+    const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(listUrl);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || `فشل التحقق من المفتاح (${res.status})`);
+    }
+
+    const data = await res.json();
+    const validModels = (data.models || [])
+      .filter(m =>
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes("generateContent") &&
+        m.name.includes("gemini") &&
+        !m.name.includes("embedding") &&
+        !m.name.includes("aqa")
+      )
+      .map(m => m.name.replace("models/", ""));
+
+    // ترتيب النماذج بحيث يفضل نماذج flash السريعة أولاً
+    validModels.sort((a, b) => {
+      const score = (name) => {
+        if (name.includes("2.5-flash") && !name.includes("lite")) return 1;
+        if (name.includes("3-flash")) return 2;
+        if (name.includes("flash")) return 3;
+        if (name.includes("pro")) return 4;
+        return 5;
+      };
+      return score(a) - score(b);
+    });
+
+    if (validModels.length === 0) {
+      throw new Error("لا توجد نماذج Gemini مفعلة على هذا المفتاح.");
+    }
+
+    cachedModelsByKey[apiKey] = validModels;
+    return validModels;
+  }
+
+  async function callGeminiSmart(apiKey, baseRequestBody) {
+    const models = await getAvailableModelsForKey(apiKey);
     let lastError = "";
 
-    for (const model of models) {
+    for (const model of models.slice(0, 4)) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const response = await fetch(url, {
+
+      // المحاولة الأولى مع أداة البحث (إذا كانت مطلوبة)
+      let response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify(baseRequestBody)
       });
+
+      // إذا رفض النموذج أداة google_search، أعد المحاولة تلقائياً بدونها لنفس النموذج
+      if (!response.ok && baseRequestBody.tools) {
+        const bodyWithoutTools = { ...baseRequestBody };
+        delete bodyWithoutTools.tools;
+        response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyWithoutTools)
+        });
+      }
 
       if (response.ok) {
         return await response.json();
       }
 
       const errData = await response.json().catch(() => ({}));
-      const errMsg = errData?.error?.message || `رمز الخطأ ${response.status}`;
-      lastError = `${model}: ${errMsg}`;
-
-      // إذا كان الخطأ بسبب عدم صلاحية المفتاح نفسه (400/403)، أظهر الرسالة فوراً
-      if (response.status === 400 || response.status === 403) {
-        throw new Error(`المفتاح غير صالح أو غير مفعل (${errMsg})`);
-      }
+      lastError = `${model}: ${errData?.error?.message || response.status}`;
     }
 
     throw new Error(lastError);
@@ -553,7 +605,7 @@ ${questionText ? "السؤال: " + questionText : ""}
       systemInstruction = `أنت خبير أكاديمي ومصحح امتحانات متخصص. لم يضع المعلم إجابة لهذا السؤال في بنك الإجابات.
 المطلوب منك:
 1. اقرأ السؤال من النص التالي أو من الصورة المرفقة: ${questionText ? '"' + questionText + '"' : "(استخرج نص السؤال وخياراته من صورة الطالب)"}.
-2. ابحث على الإنترنت في المصادر العلمية المتخصصة عن الإجابة النموذجية الدقيقة لهذا السؤال.
+2. ابحث في المصادر العلمية المتخصصة عن الإجابة النموذجية الدقيقة لهذا السؤال.
 3. قارن إجابة الطالب (المكتوبة أو المختارة/المحددة في الصورة) بالإجابة النموذجية الصحيحة.
 4. أعطِ الطالب درجة من 1 (1 للإجابة الصحيحة، 0.5 للناقصة، 0 للخاطئة).
 أعد النتيجة بصيغة JSON فقط:
@@ -576,7 +628,7 @@ ${questionText ? "السؤال: " + questionText : ""}
       });
     }
 
-    const result = await callGeminiWithFallback(apiKey, requestBody);
+    const result = await callGeminiSmart(apiKey, requestBody);
     const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
 
