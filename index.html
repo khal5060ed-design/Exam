@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مراقب الامتحانات الذكي — بنك الإجابات المتعددة و10 مساعدين</title>
+  <title>مراقب الامتحانات الذكي — التصحيح والإرشاد وحساب الدرجة من 20</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -30,7 +30,7 @@
       margin-bottom: 18px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
-    .header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .header h1 { margin: 0 0 6px; font-size: 1.6rem; }
     .header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
     .role-selector {
       display: flex;
@@ -237,6 +237,7 @@
       border-radius: 8px;
       padding: 4px;
       background: #fff;
+      text-align: center;
     }
     .thumb-card img {
       width: 90px;
@@ -245,6 +246,12 @@
       border-radius: 6px;
       display: block;
       cursor: zoom-in;
+    }
+    .thumb-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #1e3a8a;
+      margin-top: 3px;
     }
     .thumb-del {
       position: absolute;
@@ -291,19 +298,49 @@
       border: 1px solid #86efac;
       font-weight: bold;
     }
+    .final-score-card {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(4, 120, 87, 0.25);
+    }
+    .final-score-number {
+      font-size: 2.6rem;
+      font-weight: bold;
+      background: rgba(255,255,255,0.15);
+      display: inline-block;
+      padding: 8px 26px;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    .scores-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    .scores-table th, .scores-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: right;
+    }
+    .scores-table th { background: #eff6ff; color: #1e3a8a; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>🎓 مراقب الامتحانات الذكي — بنك الإجابات المتعددة و10 مساعدين</h1>
-      <p>رفع عشرات نماذج الإجابات والصور دفعة واحدة، مقارنة شاملة، وتصحيح 10 طلاب في نفس اللحظة</p>
+      <h1>🎓 مراقب الامتحانات الذكي — التصحيح والإرشاد وحساب الدرجة من 20</h1>
+      <p>تصحيح الإجابات، تحليل استفسارات الطلاب برقم النموذج الصحيح (1، 2، 3، 4)، وإعلان النتيجة النهائية من 20 بعد الاختبار</p>
     </div>
 
     <!-- اختيار الدور -->
     <div id="roleSelection" class="role-selector">
-      <button class="role-btn btn-teacher" onclick="startAsTeacher()">👨‍🏫 الدخول كمعلم (إدارة بنك الإجابات والمساعدين)</button>
+      <button class="role-btn btn-teacher" onclick="startAsTeacher()">👨‍🏫 الدخول كمعلم (إدارة الغرفة وبنك الإجابات)</button>
       <button class="role-btn btn-student" onclick="showStudentLogin()">👨‍🎓 الدخول كطالب</button>
     </div>
 
@@ -331,23 +368,26 @@
         <div id="agentsPoolGrid" class="agents-grid"></div>
       </div>
 
-      <!-- المؤقت والتحكم في الأسئلة -->
+      <!-- المؤقت وإنهاء الاختبار والتحكم في الأسئلة -->
       <div class="grid-2">
         <div class="card">
-          <h3>⏱️ مؤقت الامتحان (40 دقيقة)</h3>
+          <h3>⏱️ مؤقت الامتحان وإعلان النتيجة (من 20 درجة)</h3>
           <div id="teacherTimerDisplay" class="timer-display">40:00</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px;">
             <button class="btn-success" onclick="startExamTimer()">▶️ بدء / استئناف</button>
             <button class="btn-warning" onclick="pauseExamTimer()">⏸️ إيقاف مؤقت</button>
             <button class="btn-danger" onclick="resetExamTimer()">🔄 إعادة ضبط (40 د)</button>
           </div>
+          <button class="btn-purple" style="width:100%; padding:11px; font-size:0.98rem;" onclick="finishExamAndPublishScores()">
+            🏁 إنهاء الاختبار الآن وإظهار الدرجات النهائية (من 20) للطلاب
+          </button>
         </div>
 
         <div class="card">
-          <h3>📋 التحكم في الأسئلة (30 سؤال)</h3>
+          <h3>📋 التحكم في الأسئلة (20 سؤال — درجة لكل سؤال = 20 درجة)</h3>
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
             <button class="btn-secondary" onclick="changeQuestion(-1)">⬅️ السابق</button>
-            <span style="font-weight:bold; font-size:1.1rem;">السؤال الحالي: <span id="currentQNum">1</span> / 30</span>
+            <span style="font-weight:bold; font-size:1.1rem;">السؤال الحالي: <span id="currentQNum">1</span> / 20</span>
             <button class="btn-primary" onclick="changeQuestion(1)">التالي ➡️</button>
           </div>
           <input type="text" id="questionPromptInput" placeholder="اكتب نص السؤال أو تعليمات السؤال الحالي (اختياري)..." />
@@ -355,10 +395,21 @@
         </div>
       </div>
 
+      <!-- ==================== كشف رصد الدرجات الآلي (من 20 درجة) ==================== -->
+      <div class="card" style="border-right: 5px solid var(--success);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3>📊 كشف رصد درجات الطلاب التراكمية (المجموع من 20 درجة)</h3>
+          <span id="examPhaseBadge" class="status-badge status-connecting">⏳ الاختبار جارٍ (الدرجات مخفية عن الطلاب حتى الانتهاء)</span>
+        </div>
+        <div id="liveScoresBoard" style="overflow-x:auto; margin-top:8px;">
+          <p style="color:var(--muted);">لم تُرصد درجات بعد. سيقوم المساعدون الأذكياء برصد درجات الطلاب تلقائياً هنا.</p>
+        </div>
+      </div>
+
       <!-- ==================== قسم بنك الإجابات المتعددة ومفتاح Gemini ==================== -->
       <div class="card" style="border-right: 5px solid var(--purple);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <h3>🏦 بنك الإجابات المتعددة (يدعم عدة صور ونماذج حل لكل سؤال)</h3>
+          <h3>🏦 بنك الإجابات (نماذج مرقمة 1، 2، 3، 4 للمقارنة والإرشاد)</h3>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-secondary" style="padding:6px 10px; font-size:0.82rem;" onclick="exportBankJSON()">📤 تصدير البنك كملف</button>
             <label class="btn-secondary" style="padding:6px 10px; font-size:0.82rem; border-radius:8px; cursor:pointer;">
@@ -372,7 +423,7 @@
         <!-- إعداد مفتاح Gemini API -->
         <div class="api-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <label style="margin:0;"><strong>🔑 مفتاح Gemini API المجاني (لتشغيل القراءة البصرية ومقارنة جميع صور البنك لدى المساعدين العشرة):</strong></label>
+            <label style="margin:0;"><strong>🔑 مفتاح Gemini API المجاني (لتحليل الاستفسارات وقراءة خط الطلاب لدى المساعدين العشرة):</strong></label>
             <span id="apiKeyStatusBadge" style="font-size:0.85rem; font-weight:bold; color:var(--danger);">❌ غير مُفعّل</span>
           </div>
           <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
@@ -385,29 +436,29 @@
         <div class="switch-row">
           <input type="checkbox" id="autoReplyToggle" checked />
           <label for="autoReplyToggle" style="cursor:pointer;">
-            تفعيل الرد التلقائي الفوري على الطلاب فور انتهاء المساعد الذكي من المقارنة ببنك الإجابات
+            تفعيل الرد التلقائي الفوري (يظهر «اجابتك صحيحة» للإجابة الصحيحة، أو «الاجابة الصحيحة رقم (1/2/3/4)» للاستفسارات)
           </label>
         </div>
 
         <div class="switch-row" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
           <input type="checkbox" id="sendModelImageAutoToggle" checked />
           <label for="sendModelImageAutoToggle" style="cursor:pointer;">
-            إرفاق جميع صور الحلول النموذجية الخاصة بالسؤال للطالب تلقائياً بعد تصحيح إجابته
+            إرفاق صورة الحل النموذجي المطابق من البنك للطالب تلقائياً مع الرد
           </label>
         </div>
 
-        <!-- رفع عشرات الصور دفعة واحدة وتوزيعها على الأسئلة -->
+        <!-- رفع جماعي لصور نماذج الإجابات -->
         <div style="background:#fdf4ff; border:1px dashed #c084fc; border-radius:10px; padding:12px; margin-bottom:14px;">
-          <strong style="color:#6b21a8;">⚡ رفع جماعي لصور نماذج الإجابات دفعة واحدة (10 أو 20 أو 30 صورة معاً):</strong>
+          <strong style="color:#6b21a8;">⚡ رفع جماعي لصور نماذج الإجابات (نموذج 1، نموذج 2، نموذج 3، نموذج 4):</strong>
           <p style="font-size:0.85rem; color:#475569; margin:4px 0 8px;">
-            اختر عدة صور من جهازك مرة واحدة؛ سيقوم النظام بضغطها وإضافتها تلقائياً لبنك الإجابات بدءاً من رقم السؤال الذي تحدده.
+            اختر عدة صور من جهازك دفعة واحدة؛ سيتم ترقيمها تلقائياً (1، 2، 3، 4...) داخل بنك الإجابات ليُرجع إليها المساعد الذكي عند استفسار الطالب.
           </p>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <label style="margin:0; font-size:0.9rem;">ابدأ الترقيم من السؤال رقم:</label>
-            <input type="number" id="bulkStartQInput" value="1" min="1" max="30" style="width:80px; margin:0;" />
+            <label style="margin:0; font-size:0.9rem;">رقم السؤال:</label>
+            <input type="number" id="bulkStartQInput" value="1" min="1" max="20" style="width:75px; margin:0;" />
             <select id="bulkModeSelect" style="width:auto; margin:0;">
+              <option value="same_question">إضافة جميع الصور كنماذج مرقمة (1، 2، 3، 4) لنفس السؤال</option>
               <option value="sequential">توزيع الصور على الأسئلة بالترتيب (صورة لكل سؤال)</option>
-              <option value="same_question">إضافة جميع الصور المختارة كنماذج متعددة لنفس السؤال</option>
             </select>
             <label class="btn-purple" style="padding:9px 16px; border-radius:8px; cursor:pointer; display:inline-block;">
               📂 اختيار عدة صور دفعة واحدة
@@ -416,26 +467,26 @@
           </div>
         </div>
 
-        <!-- إضافة / تعديل نماذج سؤال محدد (يدعم عدة صور وعدة حلول بديلة) -->
+        <!-- إضافة / تعديل نماذج سؤال محدد -->
         <div class="grid-2">
           <div>
             <label><strong>اختر رقم السؤال لإضافة أو تعديل نماذج إجابته:</strong></label>
             <select id="keyQuestionSelect" onchange="loadKeyFormForQuestion()"></select>
 
-            <label><strong>نماذج الإجابة النصية / الحلول البديلة (اكتب كل حل بديل في سطر جديد):</strong></label>
-            <textarea id="keyTextInput" rows="4" placeholder="اكتب الإجابة النموذجية الأولى هنا...&#10;وإذا كان هناك صيغة حل بديلة صحيحة اكتبها في السطر الثاني..."></textarea>
+            <label><strong>نماذج الإجابة النصية المرقمة (اكتب كل نموذج في سطر: النموذج الأول رقم 1، الثاني رقم 2، وهكذا):</strong></label>
+            <textarea id="keyTextInput" rows="4" placeholder="السطر 1 (نموذج رقم 1): الإجابة النموذجية الأولى...&#10;السطر 2 (نموذج رقم 2): الإجابة النموذجية الثانية...&#10;السطر 3 (نموذج رقم 3): الإجابة النموذجية الثالثة...&#10;السطر 4 (نموذج رقم 4): الإجابة النموذجية الرابعة..."></textarea>
 
-            <label><strong>الدرجة الكاملة للسؤال:</strong></label>
-            <input type="number" id="keyMaxScoreInput" value="5" min="1" max="100" />
+            <label><strong>درجة السؤال (الافتراضي 1 درجة لكل سؤال ليصبح المجموع 20 من 20):</strong></label>
+            <input type="number" id="keyMaxScoreInput" value="1" min="0.5" max="20" step="0.5" />
           </div>
 
           <div>
-            <label><strong>صور الحلول النموذجية لهذا السؤال (يمكنك إضافة أكثر من صورة لنفس السؤال):</strong></label>
+            <label><strong>صور الحلول النموذجية المرقمة (نموذج 1، نموذج 2، نموذج 3، نموذج 4):</strong></label>
             <div class="camera-box">
               <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-                <button type="button" class="btn-purple" onclick="openCamera('key')">📷 تصوير حل نموذجي</button>
+                <button type="button" class="btn-purple" onclick="openCamera('key')">📷 تصوير نموذج</button>
                 <label class="btn-secondary" style="padding:9px 14px; border-radius:8px; cursor:pointer; display:inline-block;">
-                  🖼️ إضافة صور متعددة لهذا السؤال
+                  🖼️ إضافة صور نماذج (1، 2، 3، 4)
                   <input type="file" accept="image/*" multiple style="display:none;" onchange="handleKeyMultiFileUpload(event)" />
                 </label>
               </div>
@@ -447,7 +498,6 @@
                 </div>
               </div>
 
-              <!-- معرض صور نماذج السؤال الحالي -->
               <div id="keyImagesGallery" class="thumb-gallery"></div>
               <p id="keyGalleryCount" style="font-size:0.84rem; color:var(--success); margin:6px 0 0;">لا توجد صور مضافة لهذا السؤال بعد.</p>
             </div>
@@ -455,18 +505,8 @@
           </div>
         </div>
 
-        <!-- إضافة سريعة لنصوص عدة أسئلة دفعة واحدة -->
-        <details style="margin-top:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
-          <summary style="cursor:pointer; font-weight:bold; color:#1e3a8a;">📝 إضافة سريعة لنصوص عدة أسئلة دفعة واحدة (لصق قائمة إجابات)</summary>
-          <p style="font-size:0.85rem; color:#475569; margin:8px 0;">
-            اكتب كل سؤال في سطر بالصيغة: <code>رقم السؤال: الإجابة النموذجية</code> (ويمكنك تكرار نفس رقم السؤال لإضافة إجابة بديلة له).
-          </p>
-          <textarea id="bulkBankTextarea" rows="4" placeholder="1: المسقط الرأسي&#10;1: الواجهة الأمامية&#10;2: 90 درجة&#10;3: 45 مم"></textarea>
-          <button class="btn-primary" onclick="importBulkTextToBank()">➕ إضافة جميع السطور لبنك الإجابات</button>
-        </details>
-
         <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0;">
-          <strong>الأسئلة المحفوظة حالياً في بنك الإجابات (اضغط على أي سؤال لتعديله أو رؤية صوره):</strong>
+          <strong>الأسئلة المحفوظة حالياً في بنك الإجابات (اضغط على أي سؤال لتعديله):</strong>
           <div id="savedKeysSummary" style="margin-top:6px; color:var(--muted);">جاري تحميل بنك الإجابات...</div>
         </div>
       </div>
@@ -507,14 +547,14 @@
         </div>
       </div>
 
-      <!-- الإجابات المستلمة وتقارير المساعدين العشرة -->
+      <!-- الإجابات والاستفسارات المستلمة -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-          <h3>📥 سجل إجابات الطلاب وتقارير المساعدين الأذكياء</h3>
+          <h3>📥 سجل إجابات واستفسارات الطلاب وتقارير المساعدين</h3>
           <button class="btn-secondary" onclick="clearSubmissions()">🗑️ مسح السجل</button>
         </div>
         <div id="submissionsList">
-          <p style="color:var(--muted);">لم يقم أي طالب بإرسال إجابات بعد.</p>
+          <p style="color:var(--muted);">لم يقم أي طالب بإرسال إجابات أو استفسارات بعد.</p>
         </div>
       </div>
     </div>
@@ -532,6 +572,13 @@
     </div>
 
     <div id="studentExamPanel" class="hidden">
+      <!-- بطاقة الدرجة النهائية (تظهر فقط بعد انتهاء الاختبار) -->
+      <div id="studentFinalResultBanner" class="final-score-card hidden">
+        <h2 style="margin:0; color:#fff;">🏆 انتهى الاختبار — نتيجتك النهائية</h2>
+        <div class="final-score-number" id="studentFinalScoreText">0 / 20 درجة</div>
+        <p id="studentFinalDetailsText" style="margin:6px 0 0; opacity:0.95;"></p>
+      </div>
+
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h3>مرحباً، <span id="displayStudentName"></span> 👋</h3>
@@ -541,29 +588,37 @@
         <div class="grid-2" style="margin-top:10px;">
           <div class="timer-display" id="studentTimerDisplay">40:00</div>
           <div class="question-banner">
-            <strong>📌 السؤال المطلوب حالياً: سؤال رقم <span id="studentCurrentQ">1</span></strong>
+            <strong>📌 السؤال الحالي: سؤال رقم <span id="studentCurrentQ">1</span> من 20</strong>
             <p id="studentQuestionText" style="margin:6px 0 0; color:#334155;">في انتظار تعليمات المعلم...</p>
           </div>
         </div>
       </div>
 
       <div id="studentFeedbackCard" class="card hidden" style="border-right:5px solid var(--success);">
-        <h3>🤖 تقييم المساعد الذكي ورسائل المعلم لك</h3>
+        <h3>🤖 ردود وإرشادات المساعد الذكي لك</h3>
         <div id="studentFeedbackList"></div>
       </div>
 
-      <div class="card">
-        <h3>✍️ إرسال إجابتك للمعلم</h3>
-        <label>رقم السؤال:</label>
-        <input type="number" id="answerQuestionNum" value="1" min="1" max="50" />
+      <div id="studentInputCard" class="card">
+        <h3>✍️ أرسل إجابتك أو اكتب سؤالك / استفسارك للمساعد الذكي</h3>
 
-        <label>اكتب إجابتك النصية (اختياري إذا صورت الورقة):</label>
-        <textarea id="answerTextInput" rows="3" placeholder="اكتب إجابتك هنا..."></textarea>
+        <label><strong>نوع المشاركة:</strong></label>
+        <select id="submissionKindSelect">
+          <option value="auto">تحديد تلقائي (إجابة أو استفسار)</option>
+          <option value="answer">✍️ إرسال إجابة للتصحيح</option>
+          <option value="question">❓ سؤال أو استفسار حول الحل الصحيح</option>
+        </select>
 
-        <label>تصوير ورقة الإجابة بخط اليد أو الرسم (سيستلمها أحد المساعدين الأذكياء العشرة فوراً):</label>
+        <label>رقم السؤال (من 1 إلى 20):</label>
+        <input type="number" id="answerQuestionNum" value="1" min="1" max="20" />
+
+        <label>اكتب إجابتك أو سؤالك / استفسارك هنا:</label>
+        <textarea id="answerTextInput" rows="3" placeholder="اكتب إجابتك للتصحيح، أو اكتب استفسارك ليرشدك المساعد الذكي لرقم الإجابة الصحيحة..."></textarea>
+
+        <label>أو صوّر ورقة الإجابة / السؤال بالكاميرا:</label>
         <div class="camera-box">
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-            <button type="button" class="btn-primary" onclick="openCamera('student')">📷 فتح الكاميرا وتصوير الورقة</button>
+            <button type="button" class="btn-primary" onclick="openCamera('student')">📷 فتح الكاميرا والتصوير</button>
             <label class="btn-secondary" style="padding:9px 16px; border-radius:8px; cursor:pointer; display:inline-block;">
               🖼️ اختيار صورة / كاميرا الهاتف
               <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleSingleFileUpload(event, 'student')" />
@@ -585,7 +640,7 @@
           </div>
         </div>
 
-        <button id="submitBtn" class="btn-success" style="width:100%; padding:13px; font-size:1.05rem;" onclick="submitStudentAnswer()">🚀 إرسال الإجابة للمعلم الآن</button>
+        <button id="submitBtn" class="btn-success" style="width:100%; padding:13px; font-size:1.05rem;" onclick="submitStudentAnswer()">🚀 إرسال الآن</button>
       </div>
     </div>
   </div>
@@ -595,6 +650,7 @@
     const BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
     const GEMINI_MODEL = "gemini-2.5-flash";
     const MAX_CONCURRENT_AGENTS = 10;
+    const TOTAL_EXAM_MAX = 20;
 
     let client = null;
     let roomCode = "";
@@ -606,15 +662,19 @@
     let currentQuestion = 1;
     let totalSeconds = 40 * 60;
     let timerRunning = false;
+    let examFinished = false;
     let timerInterval = null;
     let studentLocalTimer = null;
 
     let streams = { teacher: null, student: null, key: null };
     let singleCompressedImages = { teacher: null, student: null };
-    let currentKeyImagesList = []; // مصفوفة صور السؤال الحالي في النموذج
+    let currentKeyImagesList = [];
     let submissionsStore = {};
 
-    // بنك الإجابات (يُخزن في IndexedDB لاستيعاب مئات الصور والنماذج)
+    // سجل درجات الطلاب عند المعلم: { [studentId]: { name, qScores: { "1": 1, "2": 0.5 ... } } }
+    let studentScoreRecords = {};
+
+    // بنك الإجابات
     let answerKeys = {};
 
     // مصفوفة المساعدين الأذكياء العشرة
@@ -627,15 +687,13 @@
     }));
     let gradingQueue = [];
 
-    // ==================== قاعدة بيانات IndexedDB لبنك الإجابات الكبير ====================
+    // ==================== قاعدة بيانات IndexedDB لبنك الإجابات ====================
     function openBankDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open("SmartExamBankDB", 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains("bank")) {
-            db.createObjectStore("bank");
-          }
+          if (!db.objectStoreNames.contains("bank")) db.createObjectStore("bank");
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -647,19 +705,15 @@
         const db = await openBankDB();
         return new Promise((resolve) => {
           const tx = db.transaction("bank", "readonly");
-          const store = tx.objectStore("bank");
-          const getReq = store.get("answerKeysData");
+          const getReq = tx.objectStore("bank").get("answerKeysData");
           getReq.onsuccess = () => {
             answerKeys = getReq.result || {};
-            // ترقية أي نموذج قديم بصورة مفردة إلى مصفوفة صور
             Object.keys(answerKeys).forEach(k => {
               if (answerKeys[k].image && !Array.isArray(answerKeys[k].images)) {
                 answerKeys[k].images = [answerKeys[k].image];
                 delete answerKeys[k].image;
               }
-              if (!Array.isArray(answerKeys[k].images)) {
-                answerKeys[k].images = [];
-              }
+              if (!Array.isArray(answerKeys[k].images)) answerKeys[k].images = [];
             });
             resolve();
           };
@@ -675,9 +729,7 @@
         const db = await openBankDB();
         const tx = db.transaction("bank", "readwrite");
         tx.objectStore("bank").put(answerKeys, "answerKeysData");
-      } catch (e) {
-        console.error("DB save error:", e);
-      }
+      } catch (e) {}
       renderSavedKeysSummary();
     }
 
@@ -739,7 +791,7 @@
       if (agent.busy) {
         card.className = "agent-card agent-busy";
         status.style.color = "#d97706";
-        status.innerText = "🟡 يصحح الآن";
+        status.innerText = "🟡 يعمل الآن";
         desc.innerText = `طالب: ${agent.studentName} (س${agent.questionNum})`;
       } else {
         card.className = "agent-card agent-idle";
@@ -777,13 +829,19 @@
 
       const banner = document.getElementById(`ai-banner-${subId}`);
       if (banner) {
-        banner.innerHTML = `⏳ <strong>[مساعد ذكي #${agent.id}] يقوم الآن بمقارنة إجابة الطالب بجميع نماذج السؤال في البنك...</strong>`;
+        banner.innerHTML = `⏳ <strong>[مساعد ذكي #${agent.id}] يقوم الآن بمطابقة مشاركة الطالب ببنك الإجابات...</strong>`;
       }
 
       try {
         const aiResult = await evaluateSubmissionMaster(data, agent.id);
         updateSubmissionWithAIResult(subId, data, aiResult, agent.id);
 
+        // رصد الدرجة في سجل الطالب (فقط إذا كانت المشاركة إجابة وليست مجرد استفسار، أو رصد درجتها)
+        if (typeof aiResult.score === "number" && !aiResult.isInquiryOnly) {
+          recordStudentQuestionScore(data.studentId, data.studentName, data.questionNum, aiResult.score);
+        }
+
+        // إرسال الرد الفوري للطالب (دون كشف الدرجة الكلية إلا بعد انتهاء الاختبار)
         if (document.getElementById("autoReplyToggle").checked) {
           sendDirectMessageToStudent(data.studentId, aiResult.autoReplyText, aiResult.modelImages);
         }
@@ -794,6 +852,104 @@
         agent.completedCount++;
         updateAgentUI(agent);
         dispatchNextInQueue();
+      }
+    }
+
+    // ==================== رصد وحساب الدرجة النهائية من 20 درجة ====================
+    function recordStudentQuestionScore(stId, stName, qNum, score) {
+      if (!studentScoreRecords[stId]) {
+        studentScoreRecords[stId] = { name: stName, qScores: {} };
+      }
+      studentScoreRecords[stId].name = stName;
+      studentScoreRecords[stId].qScores[qNum] = Number(score) || 0;
+      renderLiveScoresBoard();
+    }
+
+    function calculateTotalScoreOutOf20(stId) {
+      const rec = studentScoreRecords[stId];
+      if (!rec) return 0;
+      const sum = Object.values(rec.qScores).reduce((acc, val) => acc + (Number(val) || 0), 0);
+      return Math.min(TOTAL_EXAM_MAX, Math.round(sum * 10) / 10);
+    }
+
+    function renderLiveScoresBoard() {
+      const container = document.getElementById("liveScoresBoard");
+      if (!container) return;
+      const ids = Object.keys(studentScoreRecords);
+      if (ids.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);">لم تُرصد درجات بعد.</p>`;
+        return;
+      }
+
+      let rows = ids.map(id => {
+        const rec = studentScoreRecords[id];
+        const total = calculateTotalScoreOutOf20(id);
+        const answeredCount = Object.keys(rec.qScores).length;
+        const details = Object.entries(rec.qScores)
+          .sort((a, b) => Number(a[0]) - Number(b[0]))
+          .map(([q, s]) => `س${q}: (${s})`)
+          .join(" | ");
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(rec.name)}</strong></td>
+            <td>${answeredCount} سؤال</td>
+            <td style="font-size:0.84rem; color:#334155;">${details || "-"}</td>
+            <td style="font-weight:bold; color:var(--success); font-size:1.05rem;">${total} / 20</td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <table class="scores-table">
+          <thead>
+            <tr>
+              <th>اسم الطالب</th>
+              <th>الأسئلة المصححة</th>
+              <th>تفصيل الدرجات</th>
+              <th>الدرجة النهائية (من 20)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function finishExamAndPublishScores(isAutoTimerEnd = false) {
+      if (!isAutoTimerEnd && !confirm("هل تريد إنهاء الاختبار الآن وإرسال الدرجة النهائية (من 20 درجة) لكل طالب؟")) {
+        return;
+      }
+      pauseExamTimer();
+      examFinished = true;
+
+      const phaseBadge = document.getElementById("examPhaseBadge");
+      if (phaseBadge) {
+        phaseBadge.className = "status-badge status-online";
+        phaseBadge.innerText = "🏁 انتهى الاختبار — تم إعلان الدرجات النهائية (من 20) للطلاب";
+      }
+
+      // إرسال الدرجة النهائية لكل طالب على حدة
+      const allStudentIds = new Set([...Object.keys(connectedStudents), ...Object.keys(studentScoreRecords)]);
+      allStudentIds.forEach(stId => {
+        const total = calculateTotalScoreOutOf20(stId);
+        const rec = studentScoreRecords[stId];
+        const answeredCount = rec ? Object.keys(rec.qScores).length : 0;
+
+        const payload = JSON.stringify({
+          type: "exam_finished_score",
+          target: stId,
+          totalScore: total,
+          maxScore: TOTAL_EXAM_MAX,
+          answeredCount: answeredCount
+        });
+        if (client && client.connected) {
+          client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { qos: 0 });
+        }
+      });
+
+      broadcastExamState();
+      if (!isAutoTimerEnd) {
+        alert("✅ تم إنهاء الاختبار وإرسال الدرجات النهائية (من 20 درجة) لجميع الطلاب بنجاح!");
       }
     }
 
@@ -852,12 +1008,12 @@
       }
     }
 
-    // ==================== إدارة بنك الإجابات المتعددة ====================
+    // ==================== إدارة بنك الإجابات ====================
     function initKeyDropdown() {
       const sel = document.getElementById("keyQuestionSelect");
       if (!sel) return;
       sel.innerHTML = "";
-      for (let i = 1; i <= 30; i++) {
+      for (let i = 1; i <= 20; i++) {
         const opt = document.createElement("option");
         opt.value = i;
         opt.innerText = `السؤال رقم ${i}`;
@@ -871,11 +1027,11 @@
       const existing = answerKeys[q];
       if (existing) {
         document.getElementById("keyTextInput").value = existing.text || "";
-        document.getElementById("keyMaxScoreInput").value = existing.maxScore || 5;
+        document.getElementById("keyMaxScoreInput").value = existing.maxScore || 1;
         currentKeyImagesList = [...(existing.images || [])];
       } else {
         document.getElementById("keyTextInput").value = "";
-        document.getElementById("keyMaxScoreInput").value = 5;
+        document.getElementById("keyMaxScoreInput").value = 1;
         currentKeyImagesList = [];
       }
       renderKeyImagesGallery();
@@ -894,12 +1050,13 @@
 
       gallery.innerHTML = currentKeyImagesList.map((imgSrc, idx) => `
         <div class="thumb-card">
-          <img src="${imgSrc}" onclick="window.open(this.src)" title="نموذج حل #${idx + 1} - اضغط للتكبير" />
-          <button type="button" class="thumb-del" onclick="removeKeyImageAt(${idx})" title="حذف هذه الصورة">×</button>
+          <img src="${imgSrc}" onclick="window.open(this.src)" title="نموذج رقم (${idx + 1})" />
+          <div class="thumb-label">نموذج رقم (${idx + 1})</div>
+          <button type="button" class="thumb-del" onclick="removeKeyImageAt(${idx})" title="حذف">×</button>
         </div>
       `).join("");
 
-      countTxt.innerText = `✅ عدد صور الحلول النموذجية المرفقة لهذا السؤال: (${currentKeyImagesList.length}) صورة`;
+      countTxt.innerText = `✅ عدد النماذج المصورة لهذا السؤال: (${currentKeyImagesList.length}) نموذج مرقّم`;
     }
 
     function removeKeyImageAt(index) {
@@ -910,23 +1067,18 @@
     async function saveAnswerKey() {
       const q = document.getElementById("keyQuestionSelect").value;
       const text = document.getElementById("keyTextInput").value.trim();
-      const maxScore = parseFloat(document.getElementById("keyMaxScoreInput").value) || 5;
+      const maxScore = parseFloat(document.getElementById("keyMaxScoreInput").value) || 1;
 
       if (!text && currentKeyImagesList.length === 0) {
-        alert("يرجى كتابة نص الإجابة النموذجية أو إضافة صورة حل واحدة على الأقل.");
+        alert("يرجى كتابة نص الإجابة النموذجية أو إضافة صورة نموذج واحد على الأقل.");
         return;
       }
 
-      answerKeys[q] = {
-        text,
-        maxScore,
-        images: [...currentKeyImagesList]
-      };
+      answerKeys[q] = { text, maxScore, images: [...currentKeyImagesList] };
       await persistAnswerBank();
-      alert(`✅ تم حفظ السؤال رقم (${q}) في بنك الإجابات مع (${currentKeyImagesList.length}) صورة حل!`);
+      alert(`✅ تم حفظ نماذج السؤال رقم (${q}) في بنك الإجابات بنجاح!`);
     }
 
-    // ضغط ملف صورة وإرجاع Base64
     function fileToCompressedBase64(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -943,11 +1095,9 @@
       });
     }
 
-    // إضافة عدة صور دفعة واحدة للسؤال الحالي
     async function handleKeyMultiFileUpload(event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
-
       for (const file of files) {
         const b64 = await fileToCompressedBase64(file);
         currentKeyImagesList.push(b64);
@@ -956,7 +1106,6 @@
       event.target.value = "";
     }
 
-    // الرفع الجماعي لعشرات الصور وتوزيعها على البنك بضغطة واحدة
     async function handleBulkMultiImageUpload(event) {
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
@@ -968,9 +1117,10 @@
       for (let i = 0; i < files.length; i++) {
         const b64 = await fileToCompressedBase64(files[i]);
         const targetQ = mode === "sequential" ? (startQ + i) : startQ;
+        if (targetQ > 20) break;
 
         if (!answerKeys[targetQ]) {
-          answerKeys[targetQ] = { text: "", maxScore: 5, images: [] };
+          answerKeys[targetQ] = { text: "", maxScore: 1, images: [] };
         }
         answerKeys[targetQ].images.push(b64);
         processed++;
@@ -979,49 +1129,14 @@
       await persistAnswerBank();
       loadKeyFormForQuestion();
       event.target.value = "";
-      alert(`✅ تم رفع وضغط (${processed}) صورة بنجاح وإضافتها إلى بنك الإجابات!`);
-    }
-
-    async function importBulkTextToBank() {
-      const raw = document.getElementById("bulkBankTextarea").value.trim();
-      if (!raw) {
-        alert("اكتب الأسئلة وإجاباتها في المربع أولاً.");
-        return;
-      }
-      const lines = raw.split("\n");
-      let addedCount = 0;
-      lines.forEach(line => {
-        const match = line.match(/^(\d+)\s*[:\-]\s*(.+)$/);
-        if (match) {
-          const qNum = match[1];
-          const ansText = match[2].trim();
-          if (!answerKeys[qNum]) {
-            answerKeys[qNum] = { text: ansText, maxScore: 5, images: [] };
-          } else {
-            // إذا كان هناك نص سابق، نضيف النص الجديد كحل بديل في سطر جديد
-            answerKeys[qNum].text = answerKeys[qNum].text
-              ? `${answerKeys[qNum].text}\n${ansText}`
-              : ansText;
-          }
-          addedCount++;
-        }
-      });
-
-      if (addedCount > 0) {
-        await persistAnswerBank();
-        loadKeyFormForQuestion();
-        document.getElementById("bulkBankTextarea").value = "";
-        alert(`✅ تم إضافة (${addedCount}) نموذج إجابة إلى بنك الإجابات!`);
-      } else {
-        alert("تأكد من كتابة كل سطر بالصيغة: رقم السؤال: الإجابة");
-      }
+      alert(`✅ تم رفع وترقيم (${processed}) نموذج إجابة بنجاح في بنك الإجابات!`);
     }
 
     function exportBankJSON() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(answerKeys, null, 2));
       const a = document.createElement("a");
       a.href = dataStr;
-      a.download = "SmartExam-MultiAnswerBank.json";
+      a.download = "SmartExam-AnswerBank-20.json";
       a.click();
     }
 
@@ -1067,7 +1182,7 @@
       }
     }
 
-    // ==================== محرك التصحيح البصري بـ Gemini Vision (يدعم عدة صور ونماذج لكل سؤال) ====================
+    // ==================== محرك التصحيح الذكي + الإرشاد برقم النموذج (1، 2، 3، 4) ====================
     function extractBase64Data(dataUrl) {
       const parts = dataUrl.split(",");
       const mimeMatch = parts[0].match(/:(.*?);/);
@@ -1077,45 +1192,65 @@
       };
     }
 
+    function detectIfInquiryLocally(text, kind) {
+      if (kind === "question") return true;
+      if (kind === "answer") return false;
+      if (!text) return false;
+      const inquiryPatterns = ["؟", "?", "ما هو", "ما هي", "ما رقم", "اي نموذج", "أي نموذج", "وضح", "اشرح", "كيف", "لماذا", "هل الاجابة", "هل الإجابة", "استفسار", "سؤال"];
+      return inquiryPatterns.some(p => text.includes(p));
+    }
+
     async function gradeWithGeminiVision(submission, key, apiKey, agentId) {
       const qNum = submission.questionNum;
-      const maxScore = key.maxScore || 5;
+      const maxScore = key.maxScore || 1;
       const questionPrompt = document.getElementById("questionPromptInput").value.trim();
       const modelImages = key.images || [];
+      const numberedTextModels = (key.text || "").split("\n").map(s => s.trim()).filter(Boolean);
 
       const parts = [];
-      let instructions = `أنت المساعد الذكي رقم #${agentId} ضمن فريق تصحيح الامتحانات للمعلم.
-مهمتك قراءة إجابة الطالب بدقة (سواء مكتوبة نصياً أو مصورة بخط اليد أو رسم هندسي) ومقارنتها بجميع نماذج الإجابات والصور المرفقة من بنك الإجابات لهذا السؤال (فإذا طابقت إجابة الطالب أياً من النماذج أو الصور الصحيحة يحصل على الدرجة المستحقة).
+      let instructions = `أنت المساعد الذكي رقم #${agentId} في نظام الامتحانات.
+مهمتك تحليل مشاركة الطالب ومطابقتها بنماذج الإجابات المرقمة في بنك الإجابات لهذا السؤال.
 
-بيانات السؤال:
+قواعد حاسمة يجب الالتزام بها حرفياً:
+1. حدد نوع مشاركة الطالب (نوع الاختيار المرسل من الطالب: "${submission.kind || "auto"}"):
+   - **الحالة أ (إذا كانت مشاركة الطالب إجابة على السؤال):** قارنها بنماذج البنك (النصية والمصورة).
+     * إذا كانت الإجابة صحيحة ومطابقة لأي نموذج، يجب أن تبدأ رسالة الطالب بعبارة: "✅ اجابتك صحيحة" وتمنحه الدرجة الكاملة (${maxScore}).
+     * إذا كانت غير صحيحة أو ناقصة، وضح له ذلك بلطف وأرشده إلى رقم النموذج الصحيح (مثلاً: "الاجابة الصحيحة رقم (1)" أو "(2)" أو "(3)" أو "(4)").
+   - **الحالة ب (إذا كانت مشاركة الطالب سؤالاً أو استفساراً):** حلل سؤاله وطابقه بنماذج الإجابة المرفوعة في بنك الإجابات، وأرشده بحيث تحتوي رسالتك بوضوح تام على الصيغة الدقيقة:
+     "الاجابة الصحيحة رقم (1)" أو "الاجابة الصحيحة رقم (2)" أو "الاجابة الصحيحة رقم (3)" أو "الاجابة الصحيحة رقم (4)" (حسب رقم النموذج المطابق في البنك) مع شرح مبسط.
+2. لا تذكر الدرجة الرقمية النهائية للطالب في الرسالة؛ لأن الدرجة النهائية من 20 تُعلن فقط بعد انتهاء الاختبار.
+
+بيانات السؤال من بنك الإجابات:
 - رقم السؤال: ${qNum}
 ${questionPrompt ? `- نص السؤال: ${questionPrompt}` : ""}
-- الدرجة الكاملة: ${maxScore}
-- نماذج الإجابة النصية / البدائل الصحيحة من بنك المعلم:
-${key.text ? key.text : "(اعتمد على صور الحلول النموذجية المرفقة أدناه)"}
-- عدد صور الحلول النموذجية المرفقة لهذا السؤال: ${modelImages.length}
-- إجابة الطالب النصية: ${submission.text ? submission.text : "(الطالب أرسل صورة لإجابته)"}
+- الدرجة المخصصة للسؤال: ${maxScore}
+- النماذج النصية المرقمة في البنك:
+${numberedTextModels.length ? numberedTextModels.map((t, i) => `  * نموذج رقم (${i + 1}): ${t}`).join("\n") : "  (لا توجد نصوص، اعتمد على الصور المرقمة أدناه)"}
+- عدد الصور النموذجية المرقمة المرفقة: ${modelImages.length}
+- نص مشاركة الطالب: ${submission.text ? submission.text : "(الطالب أرسل صورة)"}
 
 أعد الرد بصيغة JSON فقط بهذا الهيكل:
 {
-  "transcribedText": "ملخص ما قرأته من ورقة الطالب",
-  "score": 0,
-  "feedbackForStudent": "رسالة واضحة ومشجعة للطالب باللغة العربية توضح درجته وسبب التقييم باختصار",
-  "teacherNote": "ملاحظة فنية للمعلم حول مقارنة إجابة الطالب بنماذج البنك"
+  "isInquiry": false,
+  "isCorrect": true,
+  "matchedModelNumber": 1,
+  "score": ${maxScore},
+  "transcribedText": "ملخص ما كتبه أو صوّره الطالب",
+  "studentMessage": "الرسالة التي ستظهر للطالب مباشرة وفق القواعد أعلاه (ابدأ بـ 'اجابتك صحيحة' إذا كانت إجابة صحيحة، أو اذكر 'الاجابة الصحيحة رقم (X)' إذا كان استفساراً أو تصحيحاً)",
+  "teacherSummary": "تقرير مختصر للمعلم يوضح حالة الإجابة والدرجة المرصودة"
 }`;
 
       parts.push({ text: instructions });
 
-      // إرفاق جميع صور الحلول النموذجية للسؤال ليقارنها Gemini مع ورقة الطالب
       modelImages.forEach((imgUrl, idx) => {
         const parsedImg = extractBase64Data(imgUrl);
-        parts.push({ text: `صورة الحل النموذجي رقم (${idx + 1}) من بنك الإجابات:` });
+        parts.push({ text: `صورة النموذج رقم (${idx + 1}) في بنك الإجابات:` });
         parts.push({ inlineData: { mimeType: parsedImg.mimeType, data: parsedImg.data } });
       });
 
       if (submission.image) {
         const studentImg = extractBase64Data(submission.image);
-        parts.push({ text: "صورة إجابة الطالب المطلوب قراءة خطها وتصحيحها:" });
+        parts.push({ text: "صورة مشاركة الطالب (إجابة أو استفسار):" });
         parts.push({ inlineData: { mimeType: studentImg.mimeType, data: studentImg.data } });
       }
 
@@ -1124,7 +1259,7 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+          generationConfig: { responseMimeType: "application/json", temperature: 0.15 }
         })
       });
 
@@ -1136,15 +1271,36 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
       const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
       const parsed = JSON.parse(rawText);
 
-      const safeScore = Math.min(maxScore, Math.max(0, Number(parsed.score) || 0));
-      const sendImgs = document.getElementById("sendModelImageAutoToggle").checked ? modelImages : [];
+      const isInquiry = Boolean(parsed.isInquiry) || submission.kind === "question";
+      const isCorrect = Boolean(parsed.isCorrect);
+      const modelNum = Number(parsed.matchedModelNumber) || 1;
+      const safeScore = isInquiry ? null : Math.min(maxScore, Math.max(0, Number(parsed.score) || 0));
+
+      // ضمان وجود العبارات المطلوبة بدقة في رسالة الطالب
+      let finalStudentMsg = (parsed.studentMessage || "").trim();
+      if (!isInquiry && isCorrect && !finalStudentMsg.includes("اجابتك صحيحة") && !finalStudentMsg.includes("إجابتك صحيحة")) {
+        finalStudentMsg = `✅ اجابتك صحيحة! (مطابقة للنموذج رقم ${modelNum}). ${finalStudentMsg}`;
+      } else if ((isInquiry || !isCorrect) && !finalStudentMsg.includes(`رقم (${modelNum})`)) {
+        finalStudentMsg = `${finalStudentMsg} — الاجابة الصحيحة رقم (${modelNum}).`;
+      }
+
+      // اختيار صورة النموذج المطابق (أو جميع صور السؤال) لإرسالها للطالب
+      let imgsToSend = [];
+      if (document.getElementById("sendModelImageAutoToggle").checked && modelImages.length > 0) {
+        if (modelImages[modelNum - 1]) {
+          imgsToSend = [modelImages[modelNum - 1]];
+        } else {
+          imgsToSend = modelImages;
+        }
+      }
 
       return {
+        isInquiryOnly: isInquiry,
         score: safeScore,
         maxScore: maxScore,
-        summaryText: `✨ [مساعد ذكي #${agentId} — Gemini AI] الدرجة: (${safeScore} / ${maxScore}) | قراءة الورقة: "${parsed.transcribedText || ""}" | التقييم: ${parsed.teacherNote || ""}`,
-        autoReplyText: `🤖 تقييم المساعد الذكي #${agentId} (سؤال ${qNum}): ${parsed.feedbackForStudent} (الدرجة: ${safeScore} من ${maxScore}).`,
-        modelImages: sendImgs
+        summaryText: `✨ [مساعد #${agentId} — Gemini AI] ${isInquiry ? "❓ استفسار طالب" : (isCorrect ? "✅ إجابة صحيحة" : "⚠️ إجابة غير مطابقة")} | النموذج المطابق: رقم (${modelNum}) ${!isInquiry ? `| الدرجة المرصودة: (${safeScore} / ${maxScore})` : ""} | ${parsed.teacherSummary || ""}`,
+        autoReplyText: `🤖 المساعد الذكي (سؤال ${qNum}): ${finalStudentMsg}`,
+        modelImages: imgsToSend
       };
     }
 
@@ -1155,37 +1311,53 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
     function evaluateFallbackLocal(submission, key, agentId) {
       const modelImages = key.images || [];
-      const sendImgs = document.getElementById("sendModelImageAutoToggle").checked ? modelImages : [];
+      const alternatives = (key.text || "").split("\n").map(s => s.trim()).filter(Boolean);
+      const isInquiry = detectIfInquiryLocally(submission.text || "", submission.kind);
       const studentTextNorm = normalizeArabic(submission.text || "");
 
-      // مقارنة إجابة الطالب بجميع البدائل النصية (سطر لكل بديل) واختيار أعلى درجة
-      if (key.text && studentTextNorm) {
-        const alternatives = key.text.split("\n").map(s => normalizeArabic(s)).filter(Boolean);
-        let bestRatio = 0;
+      let bestModelIndex = 1;
+      let bestRatio = 0;
 
-        alternatives.forEach(alt => {
-          const keyTokens = alt.split(" ").filter(w => w.length > 1);
+      if (alternatives.length > 0 && studentTextNorm) {
+        alternatives.forEach((alt, idx) => {
+          const altNorm = normalizeArabic(alt);
+          const keyTokens = altNorm.split(" ").filter(w => w.length > 1);
           const studentTokens = new Set(studentTextNorm.split(" "));
           let matched = 0;
           keyTokens.forEach(t => { if (studentTokens.has(t) || studentTextNorm.includes(t)) matched++; });
           const ratio = keyTokens.length ? matched / keyTokens.length : 0;
-          if (ratio > bestRatio) bestRatio = ratio;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestModelIndex = idx + 1;
+          }
         });
+      }
 
-        const earned = Math.round(bestRatio * key.maxScore * 2) / 2;
+      const sendImgs = document.getElementById("sendModelImageAutoToggle").checked
+        ? (modelImages[bestModelIndex - 1] ? [modelImages[bestModelIndex - 1]] : modelImages)
+        : [];
+
+      if (isInquiry) {
         return {
-          score: earned,
-          maxScore: key.maxScore,
-          summaryText: `[مساعد #${agentId}] تطابق مع بنك الإجابات (${Math.round(bestRatio * 100)}%) — الدرجة: ${earned} / ${key.maxScore}`,
-          autoReplyText: `🤖 المساعد الذكي #${agentId}: تم تصحيح إجابتك ومقارنتها ببنك الإجابات. درجتك: (${earned} من ${key.maxScore}).`,
+          isInquiryOnly: true,
+          score: null,
+          summaryText: `[مساعد #${agentId}] ❓ استفسار طالب — تم إرشاده إلى: الاجابة الصحيحة رقم (${bestModelIndex}).`,
+          autoReplyText: `🤖 المساعد الذكي (سؤال ${submission.questionNum}): بعد تحليل استفسارك ومطابقته ببنك الإجابات، الاجابة الصحيحة رقم (${bestModelIndex}).`,
           modelImages: sendImgs
         };
       }
 
+      const isCorrect = bestRatio >= 0.75;
+      const earned = isCorrect ? (key.maxScore || 1) : (bestRatio >= 0.4 ? (key.maxScore || 1) / 2 : 0);
+
       return {
-        score: null,
-        summaryText: `[مساعد #${agentId}] إجابة مصورة — أضف مفتاح Gemini API لقراءة خط الصور ومقارنتها بصور البنك (${modelImages.length} صورة) تلقائياً.`,
-        autoReplyText: `📥 المساعد الذكي #${agentId}: تم استلام إجابتك لسؤال (${submission.questionNum}). إليك الحلول النموذجية من البنك للمراجعة:`,
+        isInquiryOnly: false,
+        score: earned,
+        maxScore: key.maxScore || 1,
+        summaryText: `[مساعد #${agentId}] ${isCorrect ? "✅ إجابة صحيحة" : "⚠️ غير مطابقة"} (${Math.round(bestRatio * 100)}%) — الدرجة المرصودة: ${earned} / ${key.maxScore || 1}`,
+        autoReplyText: isCorrect
+          ? `✅ اجابتك صحيحة! (مطابقة للنموذج رقم ${bestModelIndex} في بنك الإجابات). ستظهر درجتك النهائية من 20 بعد انتهاء الاختبار.`
+          : `🤖 المساعد الذكي (سؤال ${submission.questionNum}): إجابتك غير مطابقة، راجع بنك الإجابات: الاجابة الصحيحة رقم (${bestModelIndex}).`,
         modelImages: sendImgs
       };
     }
@@ -1194,8 +1366,10 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
       const key = answerKeys[submission.questionNum];
       if (!key) {
         return {
-          summaryText: `[مساعد #${agentId}] السؤال رقم (${submission.questionNum}) غير موجود في بنك الإجابات بعد.`,
-          autoReplyText: `✅ المساعد الذكي #${agentId}: تم استلام إجابتك بنجاح، وبانتظار اعتماد المعلم.`,
+          isInquiryOnly: false,
+          score: null,
+          summaryText: `[مساعد #${agentId}] السؤال رقم (${submission.questionNum}) غير مضاف في بنك الإجابات بعد.`,
+          autoReplyText: `✅ تم استلام مشاركتك في السؤال رقم (${submission.questionNum}) وبانتظار مراجعة المعلم.`,
           modelImages: []
         };
       }
@@ -1387,6 +1561,7 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
     function startExamTimer() {
       if (timerInterval) return;
+      examFinished = false;
       timerRunning = true;
       broadcastExamState();
       timerInterval = setInterval(() => {
@@ -1394,8 +1569,7 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
           totalSeconds--;
           document.getElementById("teacherTimerDisplay").innerText = formatTime(totalSeconds);
         } else {
-          pauseExamTimer();
-          alert("انتهى وقت الامتحان!");
+          finishExamAndPublishScores(true);
         }
       }, 1000);
     }
@@ -1409,13 +1583,19 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
     function resetExamTimer() {
       pauseExamTimer();
+      examFinished = false;
       totalSeconds = 40 * 60;
       document.getElementById("teacherTimerDisplay").innerText = formatTime(totalSeconds);
+      const phaseBadge = document.getElementById("examPhaseBadge");
+      if (phaseBadge) {
+        phaseBadge.className = "status-badge status-connecting";
+        phaseBadge.innerText = "⏳ الاختبار جارٍ (الدرجات مخفية عن الطلاب حتى الانتهاء)";
+      }
       broadcastExamState();
     }
 
     function changeQuestion(delta) {
-      currentQuestion = Math.min(30, Math.max(1, currentQuestion + delta));
+      currentQuestion = Math.min(20, Math.max(1, currentQuestion + delta));
       document.getElementById("currentQNum").innerText = currentQuestion;
       broadcastExamState();
     }
@@ -1427,7 +1607,8 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
         question: currentQuestion,
         prompt: document.getElementById("questionPromptInput").value,
         seconds: totalSeconds,
-        running: timerRunning
+        running: timerRunning,
+        finished: examFinished
       });
       client.publish(`khal5060/smartexam/${roomCode}/to_students`, payload, { retain: true, qos: 0 });
     }
@@ -1456,15 +1637,22 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
       const container = document.getElementById("submissionsList");
       if (container.querySelector("p")) container.innerHTML = "";
 
-      const key = answerKeys[data.questionNum] || { images: [] };
-      const keyImgsHtml = (key.images || []).map(src => `<img src="${src}" onclick="window.open(this.src)" title="اضغط للتكبير" />`).join("");
+      const key = answerKeys[data.questionNum] || { images: [], maxScore: 1 };
+      const keyImgsHtml = (key.images || []).map((src, idx) =>
+        `<div style="display:inline-block; text-align:center; margin-left:6px;">
+          <img src="${src}" onclick="window.open(this.src)" title="نموذج رقم (${idx + 1})" />
+          <div style="font-size:0.75rem; font-weight:bold; color:#6d28d9;">نموذج رقم (${idx + 1})</div>
+        </div>`
+      ).join("");
+
+      const kindTag = data.kind === "question" ? "❓ استفسار" : (data.kind === "answer" ? "✍️ إجابة" : "🔍 مشاركة");
 
       const div = document.createElement("div");
       div.id = subId;
       div.className = "submission-item";
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-          <strong>👨‍🎓 الطالب: ${escapeHtml(data.studentName)} — (سؤال رقم ${escapeHtml(data.questionNum)}) <span id="badge-${subId}"></span></strong>
+          <strong>👨‍🎓 الطالب: ${escapeHtml(data.studentName)} — [${kindTag} | سؤال ${escapeHtml(data.questionNum)}] <span id="badge-${subId}"></span></strong>
           <span style="color:var(--muted); font-size:0.85rem;">🕒 ${new Date().toLocaleTimeString("ar-EG")}</span>
         </div>
 
@@ -1474,13 +1662,13 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
         <div class="compare-grid">
           <div class="compare-box">
-            <strong style="color:var(--primary);">✍️ إجابة الطالب:</strong>
-            ${data.text ? `<p style="margin:6px 0;">${escapeHtml(data.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(إجابة مصورة)</p>`}
+            <strong style="color:var(--primary);">✍️ مشاركة الطالب:</strong>
+            ${data.text ? `<p style="margin:6px 0;">${escapeHtml(data.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(مشاركة مصورة)</p>`}
             ${data.image ? `<img src="${data.image}" onclick="window.open(this.src)" title="اضغط للتكبير" />` : ""}
           </div>
 
           <div class="compare-box" style="background:#f5f3ff;">
-            <strong style="color:var(--purple);">🏦 النماذج من بنك الإجابات (س${escapeHtml(data.questionNum)}):</strong>
+            <strong style="color:var(--purple);">🏦 النماذج المرقمة في بنك الإجابات (س${escapeHtml(data.questionNum)}):</strong>
             ${key.text ? `<p style="margin:6px 0; white-space:pre-line;">${escapeHtml(key.text)}</p>` : `<p style="color:var(--muted); margin:6px 0;">(لا يوجد نص في البنك)</p>`}
             ${keyImgsHtml}
           </div>
@@ -1488,13 +1676,13 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
         <div class="feedback-box">
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            <button class="btn-purple" style="padding:5px 10px; font-size:0.82rem;" onclick="regradeSubmission('${subId}')">🔄 إعادة التصحيح الآن</button>
-            <button class="btn-success" style="padding:5px 10px; font-size:0.82rem;" onclick="quickGrade('${data.studentId}', '${data.questionNum}', ${key.maxScore || 5}, ${key.maxScore || 5})">🌟 الدرجة الكاملة (${key.maxScore || 5}/${key.maxScore || 5})</button>
-            <button class="btn-warning" style="padding:5px 10px; font-size:0.82rem;" onclick="quickGrade('${data.studentId}', '${data.questionNum}', ${(key.maxScore || 5)/2}, ${key.maxScore || 5})">👍 نصف الدرجة (${(key.maxScore || 5)/2}/${key.maxScore || 5})</button>
-            ${(key.images && key.images.length) ? `<button class="btn-secondary" style="padding:5px 10px; font-size:0.82rem;" onclick="sendModelSolutionOnly('${data.studentId}', '${data.questionNum}')">🖼️ إرسال جميع صور الحل (${key.images.length})</button>` : ""}
+            <button class="btn-purple" style="padding:5px 10px; font-size:0.82rem;" onclick="regradeSubmission('${subId}')">🔄 إعادة التحليل والتصحيح</button>
+            <button class="btn-success" style="padding:5px 10px; font-size:0.82rem;" onclick="manualSetScore('${data.studentId}', '${escapeHtml(data.studentName)}', '${data.questionNum}', ${key.maxScore || 1}, ${key.maxScore || 1})">✅ رصد درجة كاملة (${key.maxScore || 1})</button>
+            <button class="btn-warning" style="padding:5px 10px; font-size:0.82rem;" onclick="manualSetScore('${data.studentId}', '${escapeHtml(data.studentName)}', '${data.questionNum}', ${(key.maxScore || 1)/2}, ${key.maxScore || 1})">👍 رصد نصف درجة (${(key.maxScore || 1)/2})</button>
+            <button class="btn-danger" style="padding:5px 10px; font-size:0.82rem;" onclick="manualSetScore('${data.studentId}', '${escapeHtml(data.studentName)}', '${data.questionNum}', 0, ${key.maxScore || 1})">❌ رصد صفر (0)</button>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" id="reply-${subId}" placeholder="اكتب تعليقاً إضافياً أو تعديلاً على الدرجة لهذا الطالب..." style="margin:0; flex:1;" />
+            <input type="text" id="reply-${subId}" placeholder="أرسل رسالة إرشاد إضافية لهذا الطالب..." style="margin:0; flex:1;" />
             <button class="btn-primary" onclick="sendPrivateFeedback('${data.studentId}', 'reply-${subId}')">💬 إرسال</button>
           </div>
         </div>
@@ -1519,17 +1707,9 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
       enqueueForAIAgents(subId, data);
     }
 
-    function quickGrade(targetStudentId, qNum, score, maxScore) {
-      const msg = `🏅 اعتمد المعلم درجتك في السؤال رقم (${qNum}): حصلت على (${score} من ${maxScore}).`;
-      sendDirectMessageToStudent(targetStudentId, msg, []);
-      alert("تم إرسال الدرجة المعتمدة للطالب!");
-    }
-
-    function sendModelSolutionOnly(targetStudentId, qNum) {
-      const key = answerKeys[qNum];
-      if (!key || !key.images || key.images.length === 0) return;
-      sendDirectMessageToStudent(targetStudentId, `📘 صور الحلول النموذجية للسؤال رقم (${qNum}) من بنك الإجابات:`, key.images);
-      alert("تم إرسال جميع صور الحل النموذجي للطالب!");
+    function manualSetScore(stId, stName, qNum, score, maxScore) {
+      recordStudentQuestionScore(stId, stName, qNum, score);
+      alert(`✅ تم تعديل ورصد درجة (${score} من ${maxScore}) للطالب ${stName} في السؤال (${qNum}) ضمن كشف الدرجات من 20.`);
     }
 
     function sendPrivateFeedback(targetStudentId, inputId) {
@@ -1538,7 +1718,7 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
       if (!text) return;
       sendDirectMessageToStudent(targetStudentId, text, []);
       input.value = "";
-      input.placeholder = "✅ تم إرسال التعليق للطالب بنجاح!";
+      input.placeholder = "✅ تم إرسال الرسالة للطالب بنجاح!";
     }
 
     function clearSubmissions() {
@@ -1630,6 +1810,15 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
             if (typeof data.seconds === "number") {
               syncStudentLocalTimer(data.seconds, data.running);
             }
+          } else if (data.type === "exam_finished_score") {
+            if (data.target === studentId) {
+              const banner = document.getElementById("studentFinalResultBanner");
+              banner.classList.remove("hidden");
+              document.getElementById("studentFinalScoreText").innerText = `${data.totalScore} / ${data.maxScore} درجة`;
+              document.getElementById("studentFinalDetailsText").innerText =
+                `تم تصحيح (${data.answeredCount}) سؤالاً ومطابقتها ببنك الإجابات بنجاح.`;
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
           } else if (data.type === "teacher_feedback") {
             if (data.target === "all" || data.target === studentId) {
               const card = document.getElementById("studentFeedbackCard");
@@ -1639,10 +1828,14 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
               const imgs = Array.isArray(data.images) ? data.images : (data.image ? [data.image] : []);
               const imgsHtml = imgs.map(src => `<img src="${src}" onclick="window.open(this.src)" style="max-width:100%; max-height:260px; border-radius:8px; margin-top:6px; margin-left:6px; cursor:zoom-in;" />`).join("");
 
+              const isSuccessMsg = (data.text || "").includes("اجابتك صحيحة") || (data.text || "").includes("إجابتك صحيحة");
+              const boxBg = isSuccessMsg ? "#dcfce7" : "#f8fafc";
+              const boxBorder = isSuccessMsg ? "2px solid #16a34a" : "1px solid #cbd5e1";
+
               const msgDiv = document.createElement("div");
-              msgDiv.style.cssText = "padding:10px; border-bottom:1px solid #e2e8f0; background:#f8fafc; border-radius:8px; margin-bottom:6px;";
+              msgDiv.style.cssText = `padding:12px; border:${boxBorder}; background:${boxBg}; border-radius:8px; margin-bottom:8px;`;
               msgDiv.innerHTML = `
-                <p style="margin:0;"><strong>🤖/👨‍🏫 (${data.time}):</strong> ${escapeHtml(data.text)}</p>
+                <p style="margin:0; font-size:1rem; font-weight:600;"><strong>(${data.time}):</strong> ${escapeHtml(data.text)}</p>
                 ${imgsHtml}
               `;
               list.prepend(msgDiv);
@@ -1654,11 +1847,12 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
     function submitStudentAnswer() {
       const qNum = document.getElementById("answerQuestionNum").value;
+      const kind = document.getElementById("submissionKindSelect").value;
       const text = document.getElementById("answerTextInput").value.trim();
       const image = singleCompressedImages.student;
 
       if (!text && !image) {
-        alert("يرجى كتابة إجابة أو التقاط صورة لورقة الإجابة أولاً.");
+        alert("يرجى كتابة إجابتك أو استفسارك، أو التقاط صورة أولاً.");
         return;
       }
 
@@ -1669,24 +1863,24 @@ ${key.text ? key.text : "(اعتمد على صور الحلول النموذجي
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.innerText = "⏳ جاري التسليم لأحد المساعدين الأذكياء...";
+      btn.innerText = "⏳ جاري الإرسال للمساعد الذكي...";
 
       const payload = JSON.stringify({
         type: "submission",
         studentId: studentId,
         studentName: studentName,
         questionNum: qNum,
+        kind: kind,
         text: text,
         image: image
       });
 
       client.publish(`khal5060/smartexam/${roomCode}/to_teacher`, payload, { qos: 0 }, (err) => {
         btn.disabled = false;
-        btn.innerText = "🚀 إرسال الإجابة للمعلم الآن";
+        btn.innerText = "🚀 إرسال الآن";
         if (!err) {
           document.getElementById("answerTextInput").value = "";
           clearSinglePhoto("student");
-          alert("✅ تم تسليم إجابتك! يقوم أحد المساعدين الأذكياء بمراجعتها الآن وسيظهر تقييمك أدناه.");
         } else {
           alert("تعذر الإرسال، حاول مرة أخرى.");
         }
