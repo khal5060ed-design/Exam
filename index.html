@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مراقب الامتحانات الذكي - الإصدار المستقر</title>
+  <title>مراقب الامتحانات الذكي - الإصدار النهائي</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -19,7 +19,7 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1150px; margin: 0 auto; }
     .card {
       background: var(--card); border-radius: 12px; padding: 16px;
       margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
@@ -42,6 +42,7 @@
     .btn-success { background: var(--success); }
     .btn-warning { background: var(--warning); }
     .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 13px; }
     .badge {
       display: inline-block; padding: 4px 10px; border-radius: 20px;
       font-size: 13px; font-weight: bold;
@@ -49,18 +50,50 @@
     .badge-ok { background: #dcfce7; color: var(--success); }
     .badge-err { background: #fee2e2; color: var(--danger); }
     .badge-search { background: #fef3c7; color: var(--warning); }
+    .badge-muted { background: #e2e8f0; color: #64748b; }
     .hidden { display: none !important; }
     .timer-box {
       font-size: 26px; font-weight: bold; text-align: center;
       padding: 10px; background: #eff6ff; border-radius: 10px;
       border: 2px solid var(--primary-light); color: var(--primary);
     }
+
+    /* بطاقات المساعدين الأذكياء */
+    .grid-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+    .assistant-card {
+      border-radius: 10px; padding: 10px; transition: 0.25s;
+      border: 1px solid #cbd5e1;
+    }
+    .assistant-inactive {
+      background: #f1f5f9;
+      opacity: 0.65;
+      border-style: dashed;
+    }
+    .assistant-active {
+      background: #ecfdf5;
+      opacity: 1;
+      border: 2px solid #16a34a;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.15);
+    }
+    .masked-code-box {
+      background: #dcfce7; color: #166534; padding: 8px; border-radius: 6px;
+      font-weight: bold; font-size: 13px; margin-top: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* جدول بنك الإجابات المفعل */
+    .bank-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    .bank-table th, .bank-table td {
+      border: 1px solid var(--border); padding: 8px; text-align: right;
+    }
+    .bank-table th { background: #eff6ff; color: var(--primary); }
+
     .student-item {
       border: 1px solid var(--border); border-radius: 10px; padding: 12px;
       margin-bottom: 10px; background: #f8fafc;
     }
     .preview-img {
-      max-width: 100%; max-height: 260px; border-radius: 8px;
+      max-width: 100%; max-height: 320px; border-radius: 8px;
       border: 1px solid var(--border); margin-top: 8px; display: block;
     }
     .status-banner {
@@ -68,7 +101,19 @@
       border: 1px solid #93c5fd; color: #1e3a8a; font-weight: bold;
       text-align: center; margin-top: 12px; font-size: 16px;
     }
-    .grid-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    /* صناديق نتيجة الطالب */
+    .result-correct {
+      padding: 16px; border-radius: 10px; background: #dcfce7;
+      border: 2px solid #16a34a; color: #14532d; margin-top: 14px; font-size: 17px;
+    }
+    .result-wrong {
+      padding: 16px; border-radius: 10px; background: #fee2e2;
+      border: 2px solid #dc2626; color: #7f1d1d; margin-top: 14px; font-size: 17px;
+    }
+    .result-inquiry {
+      padding: 16px; border-radius: 10px; background: #eff6ff;
+      border: 2px solid #2563eb; color: #1e3a8a; margin-top: 14px; font-size: 17px;
+    }
   </style>
 </head>
 <body>
@@ -77,7 +122,7 @@
   <!-- شاشة اختيار الدور -->
   <div id="roleScreen" class="card" style="text-align:center; padding: 30px 16px;">
     <h1>مراقب الامتحانات الذكي</h1>
-    <p>نظام المراقبة اللحظي والتصحيح الآلي المدعوم بالبحث الذكي</p>
+    <p>نظام المراقبة اللحظي والتصحيح الآلي والرد البصري على استفسارات الطلاب</p>
     <div class="row" style="justify-content:center; margin-top:20px;">
       <button onclick="enterTeacher()" style="padding:14px 28px; font-size:17px;">دخول كـ معلم (لوحة التحكم)</button>
       <button onclick="enterStudent()" class="btn-success" style="padding:14px 28px; font-size:17px;">دخول كـ طالب</button>
@@ -108,13 +153,13 @@
           <label>رقم السؤال الحالي (1 - 20):</label>
           <div class="row">
             <button onclick="changeQuestion(-1)">السابق</button>
-            <input type="number" id="currentQInput" value="1" min="1" max="20" style="width:80px; text-align:center; font-weight:bold;" />
+            <input type="number" id="currentQInput" value="1" min="1" max="20" onchange="onManualQuestionChange()" style="width:80px; text-align:center; font-weight:bold;" />
             <button onclick="changeQuestion(1)">التالي</button>
           </div>
         </div>
         <div class="col">
-          <label>نص السؤال الحالي (اختياري للطلاب وللمساعد الذكي):</label>
-          <input type="text" id="currentQText" placeholder="اكتب نص السؤال هنا لمساعدة الذكاء الاصطناعي..." />
+          <label>نص السؤال الحالي (يُسحب تلقائياً من بنك الإجابات أو يُكتب يدوياً):</label>
+          <input type="text" id="currentQText" placeholder="نص السؤال الحالي..." />
         </div>
         <div class="col">
           <div class="timer-box" id="teacherTimerDisplay">40:00</div>
@@ -130,39 +175,60 @@
       </div>
     </div>
 
-    <!-- إعداد مفاتيح Gemini API -->
+    <!-- إعداد مفاتيح المساعدين الأذكياء -->
     <div class="card">
-      <h3>مفاتيح المساعدين الأذكياء (حتى 10 مفاتيح Gemini API)</h3>
-      <p style="font-size:13px; color:#475569; margin:0 0 8px 0;">يتم حفظ المفاتيح تلقائياً في متصفحك واكتشاف النماذج المتاحة لكل مفتاح تلقائياً.</p>
+      <div class="row" style="justify-content:space-between;">
+        <h3>لوحة المساعدين الأذكياء (10 مساعدين)</h3>
+        <span id="activeAssistantsBadge" class="badge badge-muted">0 مساعد مفعّل</span>
+      </div>
+      <p style="font-size:13px; color:#475569; margin:4px 0 10px 0;">الصق مفتاح Gemini API في أي مساعد ثم اضغط "حفظ وتفعيل المساعدين" لإخفاء الكود وتفعيل البطاقة باللون الأخضر.</p>
       <div id="apiKeysContainer" class="grid-keys"></div>
-      <button onclick="saveApiKeys()" class="btn-success" style="margin-top:10px;">حفظ المفاتيح</button>
+      <button onclick="saveApiKeys()" class="btn-success" style="margin-top:12px;">حفظ وتفعيل المساعدين</button>
     </div>
 
-    <!-- بنك الإجابات -->
+    <!-- بنك الإجابات المفعّل -->
     <div class="card">
-      <h3>بنك الإجابات النموذجية (20 سؤال)</h3>
-      <p style="font-size:13px; color:#475569; margin:0 0 8px 0;">في حالة ترك إجابة أي سؤال فارغة، سيقوم المساعد الذكي تلقائياً بقراءة السؤال من الصورة أو النص والبحث عن الإجابة النموذجية وتقييم الطالب دون علمه.</p>
+      <div class="row" style="justify-content:space-between;">
+        <h3>بنك الإجابات النموذجية المفعّل (<span id="bankCountBadge">0</span> / 20 سؤال محفوظ)</h3>
+        <button class="btn-danger btn-sm" onclick="clearAllBank()">مسح البنك بالكامل</button>
+      </div>
+      <p style="font-size:13px; color:#475569; margin:4px 0 8px 0;">أي سؤال محفوظ هنا سيعتمد عليه المساعد الذكي فوراً، وأي سؤال غير محفوظ سيبحث المساعد عن إجابته النموذجية في الإنترنت تلقائياً.</p>
       <div class="row">
         <div class="col">
           <label>اختر رقم السؤال:</label>
           <select id="bankQSelect" onchange="loadBankItem()"></select>
         </div>
         <div class="col" style="flex:2;">
-          <label>نص السؤال (اختياري إذا كان السؤال مصوراً في ورقة الطالب):</label>
+          <label>نص السؤال:</label>
           <input type="text" id="bankQPrompt" placeholder="أدخل نص السؤال..." />
         </div>
       </div>
       <div style="margin-top:8px;">
-        <label>الإجابة النموذجية في البنك (اتركها فارغة للتصحيح بالبحث الذكي على الإنترنت):</label>
-        <textarea id="bankQAnswer" rows="3" placeholder="اكتب الإجابة النموذجية هنا..."></textarea>
+        <label>الإجابة النموذجية المعتمدة:</label>
+        <textarea id="bankQAnswer" rows="2" placeholder="اكتب الإجابة النموذجية هنا..."></textarea>
       </div>
-      <button onclick="saveBankItem()" class="btn-success" style="margin-top:8px;">حفظ في بنك الإجابات</button>
+      <button onclick="saveBankItem()" class="btn-success" style="margin-top:8px;">حفظ وتفعيل في بنك الإجابات</button>
+
+      <!-- عرض جدول بنك الإجابات المحفوظة -->
+      <div style="overflow-x:auto; max-height:260px; overflow-y:auto; margin-top:10px;">
+        <table class="bank-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">السؤال</th>
+              <th>نص السؤال</th>
+              <th>الإجابة النموذجية المحفوظة</th>
+              <th style="width:120px;">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="bankTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- إجابات الطلاب والتقييم الحي -->
+    <!-- إجابات واستفسارات الطلاب والتقييم الحي -->
     <div class="card">
       <div class="row" style="justify-content:space-between;">
-        <h3>إجابات الطلاب والتقييم الذكي (<span id="submissionsCount">0</span>)</h3>
+        <h3>إجابات واستفسارات الطلاب والتقييم الذكي (<span id="submissionsCount">0</span>)</h3>
         <button class="btn-danger" onclick="clearSubmissions()">مسح السجل</button>
       </div>
       <div id="submissionsList" style="margin-top:12px;"></div>
@@ -196,8 +262,8 @@
 
       <p id="studentQTextDisplay" style="font-size:17px; font-weight:bold; margin:14px 0; color:#1e293b;"></p>
 
-      <label>اكتب إجابتك هنا (أو ارفع صورة الحل بالأسفل):</label>
-      <textarea id="studentTextAnswer" rows="4" placeholder="اكتب إجابتك بوضوح..."></textarea>
+      <label>اكتب إجابتك هنا (أو اكتب استفسارك / ارفع صورة السؤال بالأسفل):</label>
+      <textarea id="studentTextAnswer" rows="4" placeholder="اكتب إجابتك أو سؤالك هنا..."></textarea>
 
       <div class="row" style="margin-top:12px;">
         <div class="col">
@@ -212,12 +278,20 @@
 
       <img id="studentImagePreview" class="preview-img hidden" alt="معاينة الإجابة" />
 
-      <button id="submitAnswerBtn" onclick="submitStudentAnswer()" class="btn-success" style="width:100%; margin-top:16px; padding:14px; font-size:17px;">
-        إرسال إجابة السؤال الحالي
-      </button>
+      <div class="row" style="margin-top:16px;">
+        <button id="submitAnswerBtn" onclick="submitStudentAnswer('answer')" class="btn-success" style="flex:2; padding:14px; font-size:17px;">
+          إرسال إجابة السؤال الحالي
+        </button>
+        <button id="submitInquiryBtn" onclick="submitStudentAnswer('inquiry')" class="btn-warning" style="flex:1; padding:14px; font-size:16px;">
+          إرسال كاستفسار للمعلم
+        </button>
+      </div>
 
-      <!-- إشعار الطالب الموحد -->
+      <!-- إشعار الانتظار -->
       <div id="studentStatusBanner" class="status-banner hidden"></div>
+
+      <!-- صندوق رد المساعد الذكي للطالب -->
+      <div id="studentFeedbackBox" class="hidden"></div>
     </div>
   </div>
 
@@ -237,7 +311,11 @@
   };
   let timerInterval = null;
 
-  let apiKeys = JSON.parse(localStorage.getItem("smart_exam_keys") || "[]");
+  let rawKeySlots = JSON.parse(localStorage.getItem("smart_exam_key_slots") || '["","","","","","","","","",""]');
+  if (!Array.isArray(rawKeySlots) || rawKeySlots.length !== 10) {
+    rawKeySlots = ["","","","","","","","","",""];
+  }
+
   let answerBank = JSON.parse(localStorage.getItem("smart_exam_bank") || "{}");
   let submissions = [];
   let studentScores = {};
@@ -246,11 +324,15 @@
   let activeWorkers = 0;
   const MAX_CONCURRENT_WORKERS = 2;
   let keyRoundRobinIndex = 0;
-  let cachedModelsByKey = {}; // تخزين النماذج المكتشفة لكل مفتاح
+  let cachedModelsByKey = {};
 
   let studentId = "stu_" + Math.random().toString(36).substring(2, 9);
   let studentName = "";
   let compressedBase64Image = null;
+
+  function getActiveKeys() {
+    return rawKeySlots.map(k => k.trim()).filter(k => k.length > 0);
+  }
 
   function enterTeacher() {
     currentRole = "teacher";
@@ -267,12 +349,7 @@
   }
 
   function initTeacherUI() {
-    const keysDiv = document.getElementById("apiKeysContainer");
-    keysDiv.innerHTML = "";
-    for (let i = 0; i < 10; i++) {
-      const val = apiKeys[i] || "";
-      keysDiv.innerHTML += `<input type="password" id="apiKey_${i}" value="${val}" placeholder="مفتاح Gemini #${i + 1}" />`;
-    }
+    renderAssistantCards();
 
     const bankSelect = document.getElementById("bankQSelect");
     bankSelect.innerHTML = "";
@@ -280,20 +357,76 @@
       bankSelect.innerHTML += `<option value="${q}">السؤال رقم ${q}</option>`;
     }
     loadBankItem();
+    renderBankTable();
+
+    if (answerBank[1] && answerBank[1].prompt) {
+      document.getElementById("currentQText").value = answerBank[1].prompt;
+      examState.questionText = answerBank[1].prompt;
+    }
     updateTimerUI("teacherTimerDisplay", examState.timeLeft);
   }
 
-  function saveApiKeys() {
-    apiKeys = [];
-    cachedModelsByKey = {};
+  function renderAssistantCards() {
+    const keysDiv = document.getElementById("apiKeysContainer");
+    keysDiv.innerHTML = "";
+    let activeCount = 0;
+
     for (let i = 0; i < 10; i++) {
-      const v = document.getElementById(`apiKey_${i}`).value.trim();
-      if (v) apiKeys.push(v);
+      const keyVal = (rawKeySlots[i] || "").trim();
+      const isActive = keyVal.length > 0;
+      if (isActive) activeCount++;
+
+      if (isActive) {
+        keysDiv.innerHTML += `
+          <div class="assistant-card assistant-active">
+            <div class="row" style="justify-content:space-between;">
+              <strong style="color:#15803d;">مساعد ذكي #${i + 1}</strong>
+              <span class="badge badge-ok">مفعّل</span>
+            </div>
+            <div class="masked-code-box">
+              <span>•••••••••••• (مخفي)</span>
+              <button type="button" class="btn-danger btn-sm" onclick="removeAssistantKey(${i})">إزالة</button>
+            </div>
+          </div>
+        `;
+      } else {
+        keysDiv.innerHTML += `
+          <div class="assistant-card assistant-inactive">
+            <div class="row" style="justify-content:space-between;">
+              <strong style="color:#64748b;">مساعد ذكي #${i + 1}</strong>
+              <span class="badge badge-muted">غير مفعّل</span>
+            </div>
+            <input type="password" id="apiKeyInput_${i}" placeholder="الصق المفتاح هنا..." style="margin-top:6px; background:#fff;" />
+          </div>
+        `;
+      }
     }
-    localStorage.setItem("smart_exam_keys", JSON.stringify(apiKeys));
-    alert(`تم حفظ ${apiKeys.length} مفتاح بنجاح.`);
+
+    const badge = document.getElementById("activeAssistantsBadge");
+    badge.textContent = `${activeCount} مساعد مفعّل`;
+    badge.className = activeCount > 0 ? "badge badge-ok" : "badge badge-muted";
   }
 
+  function saveApiKeys() {
+    for (let i = 0; i < 10; i++) {
+      const inputEl = document.getElementById(`apiKeyInput_${i}`);
+      if (inputEl && inputEl.value.trim().length > 0) {
+        rawKeySlots[i] = inputEl.value.trim();
+      }
+    }
+    cachedModelsByKey = {};
+    localStorage.setItem("smart_exam_key_slots", JSON.stringify(rawKeySlots));
+    renderAssistantCards();
+  }
+
+  function removeAssistantKey(index) {
+    rawKeySlots[index] = "";
+    cachedModelsByKey = {};
+    localStorage.setItem("smart_exam_key_slots", JSON.stringify(rawKeySlots));
+    renderAssistantCards();
+  }
+
+  // ================= إدارة بنك الإجابات المفعّل =================
   function loadBankItem() {
     const q = document.getElementById("bankQSelect").value;
     const item = answerBank[q] || { prompt: "", answer: "" };
@@ -303,18 +436,77 @@
 
   function saveBankItem() {
     const q = document.getElementById("bankQSelect").value;
-    answerBank[q] = {
-      prompt: document.getElementById("bankQPrompt").value.trim(),
-      answer: document.getElementById("bankQAnswer").value.trim()
-    };
-    localStorage.setItem("smart_exam_bank", JSON.stringify(answerBank));
-    if (parseInt(q) === examState.questionNum && answerBank[q].prompt) {
-      document.getElementById("currentQText").value = answerBank[q].prompt;
-      examState.questionText = answerBank[q].prompt;
+    const promptVal = document.getElementById("bankQPrompt").value.trim();
+    const answerVal = document.getElementById("bankQAnswer").value.trim();
+
+    if (!promptVal && !answerVal) {
+      delete answerBank[q];
+    } else {
+      answerBank[q] = { prompt: promptVal, answer: answerVal };
     }
-    alert(`تم حفظ بيانات السؤال ${q} في بنك الإجابات.`);
+
+    localStorage.setItem("smart_exam_bank", JSON.stringify(answerBank));
+
+    if (parseInt(q) === examState.questionNum) {
+      document.getElementById("currentQText").value = promptVal;
+      examState.questionText = promptVal;
+      broadcastExamState();
+    }
+    renderBankTable();
   }
 
+  function editBankRow(q) {
+    document.getElementById("bankQSelect").value = q;
+    loadBankItem();
+    document.getElementById("bankQAnswer").focus();
+  }
+
+  function deleteBankRow(q) {
+    delete answerBank[q];
+    localStorage.setItem("smart_exam_bank", JSON.stringify(answerBank));
+    if (document.getElementById("bankQSelect").value == q) {
+      loadBankItem();
+    }
+    renderBankTable();
+  }
+
+  function clearAllBank() {
+    answerBank = {};
+    localStorage.setItem("smart_exam_bank", JSON.stringify(answerBank));
+    loadBankItem();
+    renderBankTable();
+  }
+
+  function renderBankTable() {
+    const tbody = document.getElementById("bankTableBody");
+    tbody.innerHTML = "";
+    let count = 0;
+
+    for (let q = 1; q <= 20; q++) {
+      const item = answerBank[q];
+      if (item && (item.prompt || item.answer)) {
+        count++;
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>سؤال ${q}</strong></td>
+            <td>${item.prompt || "<em style='color:#64748b;'>بدون نص (من الصورة)</em>"}</td>
+            <td>${item.answer ? `<span class="badge badge-ok">محفوظ</span> ${item.answer}` : `<span class="badge badge-search">بحث تلقائي على النت</span>`}</td>
+            <td>
+              <button class="btn-warning btn-sm" onclick="editBankRow(${q})">تعديل</button>
+              <button class="btn-danger btn-sm" onclick="deleteBankRow(${q})">حذف</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    if (count === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">لا توجد أسئلة محفوظة في البنك حالياً — سيعمل البحث الذكي على الإنترنت لجميع الأسئلة.</td></tr>`;
+    }
+    document.getElementById("bankCountBadge").textContent = count;
+  }
+
+  // ================= الاتصال اللحظي MQTT =================
   function connectMQTT() {
     if (mqttClient) {
       try { mqttClient.end(true); } catch (e) {}
@@ -347,6 +539,7 @@
       } else {
         mqttClient.subscribe(`smartexam/${roomCode}/state`);
         mqttClient.subscribe(`smartexam/${roomCode}/ack/${studentId}`);
+        mqttClient.subscribe(`smartexam/${roomCode}/feedback/${studentId}`);
         mqttClient.publish(`smartexam/${roomCode}/sync_request`, JSON.stringify({ studentId }));
       }
     });
@@ -381,6 +574,14 @@
 
   function changeQuestion(delta) {
     let nextQ = parseInt(document.getElementById("currentQInput").value) + delta;
+    if (nextQ < 1) nextQ = 1;
+    if (nextQ > 20) nextQ = 20;
+    document.getElementById("currentQInput").value = nextQ;
+    onManualQuestionChange();
+  }
+
+  function onManualQuestionChange() {
+    let nextQ = parseInt(document.getElementById("currentQInput").value) || 1;
     if (nextQ < 1) nextQ = 1;
     if (nextQ > 20) nextQ = 20;
     document.getElementById("currentQInput").value = nextQ;
@@ -452,12 +653,13 @@
         studentId: data.studentId,
         studentName: data.studentName,
         questionNum: data.questionNum,
+        submissionType: data.submissionType || "answer",
         textAnswer: data.textAnswer,
         imageBase64: data.imageBase64,
+        annotatedImageBase64: null,
         statusText: hasBankAnswer
-          ? "في الطابور: جاري التقييم من بنك الإجابات..."
-          : "في الطابور: جاري البحث على الإنترنت وصياغة نموذج إجابة وتقييم الطالب...",
-        isWebSearch: !hasBankAnswer,
+          ? "في الطابور: جاري المعالجة من بنك الإجابات..."
+          : "في الطابور: جاري البحث على الإنترنت وتحديد الإجابة الصحيحة...",
         score: null,
         feedback: "",
         modelUsedAnswer: bankEntry.answer || ""
@@ -491,7 +693,6 @@
     }
   }
 
-  // اكتشاف النماذج الفعالة تلقائياً في مفتاحك عبر ListModels
   async function getAvailableModelsForKey(apiKey) {
     if (cachedModelsByKey[apiKey] && cachedModelsByKey[apiKey].length > 0) {
       return cachedModelsByKey[apiKey];
@@ -515,7 +716,6 @@
       )
       .map(m => m.name.replace("models/", ""));
 
-    // ترتيب النماذج بحيث يفضل نماذج flash السريعة أولاً
     validModels.sort((a, b) => {
       const score = (name) => {
         if (name.includes("2.5-flash") && !name.includes("lite")) return 1;
@@ -542,14 +742,12 @@
     for (const model of models.slice(0, 4)) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      // المحاولة الأولى مع أداة البحث (إذا كانت مطلوبة)
       let response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(baseRequestBody)
       });
 
-      // إذا رفض النموذج أداة google_search، أعد المحاولة تلقائياً بدونها لنفس النموذج
       if (!response.ok && baseRequestBody.tools) {
         const bodyWithoutTools = { ...baseRequestBody };
         delete bodyWithoutTools.tools;
@@ -571,51 +769,105 @@
     throw new Error(lastError);
   }
 
+  // رسم برواز أحمر وتظليل حول الإجابة الصحيحة في صورة الطالب/الاستفسار
+  function drawHighlightOnImage(base64Img, box2d) {
+    return new Promise((resolve) => {
+      if (!base64Img || !Array.isArray(box2d) || box2d.length !== 4) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+
+        // إحداثيات box_2d من Gemini تكون بنطاق [0..1000] بصيغة [ymin, xmin, ymax, xmax]
+        const [ymin, xmin, ymax, xmax] = box2d;
+        const x = (xmin / 1000) * img.width;
+        const y = (ymin / 1000) * img.height;
+        const w = ((xmax - xmin) / 1000) * img.width;
+        const h = ((ymax - ymin) / 1000) * img.height;
+
+        if (w > 5 && h > 5) {
+          // تظليل داخلي بلون أصفر ذهبي شفاف
+          ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
+          ctx.fillRect(x, y, w, h);
+
+          // برواز أحمر واضح حول الإجابة الصحيحة
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = Math.max(4, Math.round(img.width * 0.006));
+          ctx.strokeRect(x, y, w, h);
+        }
+
+        // ضغط الصورة المظللة لتنتقل بسرعة عبر MQTT
+        resolve(canvas.toDataURL("image/jpeg", 0.65));
+      };
+      img.onerror = () => resolve(null);
+      img.src = base64Img;
+    });
+  }
+
   async function evaluateSubmissionWithGemini(subObj, bankEntry) {
-    if (apiKeys.length === 0) {
-      subObj.statusText = "يرجى إضافة مفتاح Gemini API واحد على الأقل للتصحيح الآلي.";
+    const activeKeys = getActiveKeys();
+    if (activeKeys.length === 0) {
+      subObj.statusText = "يرجى تفعيل مساعد ذكي واحد على الأقل للتصحيح الآلي.";
       renderSubmissions();
       return;
     }
 
-    const apiKey = apiKeys[keyRoundRobinIndex % apiKeys.length];
+    const apiKey = activeKeys[keyRoundRobinIndex % activeKeys.length];
     keyRoundRobinIndex++;
 
     const questionText = bankEntry.prompt || examState.questionText || "";
     const hasBankAnswer = Boolean(bankEntry.answer && bankEntry.answer.trim().length > 0);
+    const isInquiryExplicit = subObj.submissionType === "inquiry";
 
     subObj.statusText = hasBankAnswer
-      ? "جاري التقييم من بنك الإجابات..."
-      : "جاري البحث على الإنترنت وصياغة نموذج إجابة وتقييم الطالب...";
+      ? "جاري المعالجة من بنك الإجابات..."
+      : "جاري البحث على الإنترنت وتحديد الإجابة الصحيحة...";
     renderSubmissions();
 
     let systemInstruction = "";
     let requestBody = {
       contents: [{ parts: [] }],
-      generationConfig: { temperature: 0.2 }
+      generationConfig: { temperature: 0.1 }
     };
 
+    const boundingBoxRule = subObj.imageBase64
+      ? `كما يجب عليك تحديد إحداثيات مربع الإجابة الصحيحة أو الاختيار الصحيح داخل الصورة المرفقة بصيغة "box_2d": [ymin, xmin, ymax, xmax] بأرقام من 0 إلى 1000 لكي يتم وضع برواز أحمر وتظليل حولها.`
+      : `"box_2d": null`;
+
     if (hasBankAnswer) {
-      systemInstruction = `أنت مصحح امتحانات خبير. قارن إجابة الطالب (المكتوبة أو المصورة) بالإجابة النموذجية المعتمدة من المعلم.
+      systemInstruction = `أنت مساعد ذكي خبير في تقييم الامتحانات والرد على استفسارات الطلاب.
 ${questionText ? "السؤال: " + questionText : ""}
-الإجابة النموذجية المعتمدة: ${bankEntry.answer}
+الإجابة النموذجية المعتمدة في بنك الإجابات: ${bankEntry.answer}
+نوع الإرسال من الطالب: ${isInquiryExplicit ? "استفسار يطلب فيه معرفة الإجابة الصحيحة" : "إجابة أو استفسار"}.
+
+المطلوب:
+1. حدد هل ما أرسله الطالب مجرد سؤال/استفسار بدون حل منه ("is_inquiry": true) أم محاولة إجابة ("is_inquiry": false).
+2. إذا كانت محاولة إجابة، قارنها بالإجابة النموذجية المعتمدة وأعطِ درجة (1 للصحيحة تماماً، 0.5 للناقصة، 0 للخاطئة).
+3. ${boundingBoxRule}
 أعد النتيجة بصيغة JSON فقط بدون أي نص إضافي:
-{"score": 1 أو 0.5 أو 0, "model_answer": "ملخص الإجابة", "reason": "تعليل التقييم باختصار"}`;
+{"is_inquiry": false, "score": 1, "is_correct": true, "model_answer": "${bankEntry.answer.replace(/"/g, "'")}", "reason": "تعليل للمعلم فقط", "box_2d": [ymin, xmin, ymax, xmax]}`;
     } else {
-      systemInstruction = `أنت خبير أكاديمي ومصحح امتحانات متخصص. لم يضع المعلم إجابة لهذا السؤال في بنك الإجابات.
+      systemInstruction = `أنت خبير أكاديمي ومساعد ذكي للامتحانات. لم يضع المعلم إجابة لهذا السؤال في بنك الإجابات.
 المطلوب منك:
-1. اقرأ السؤال من النص التالي أو من الصورة المرفقة: ${questionText ? '"' + questionText + '"' : "(استخرج نص السؤال وخياراته من صورة الطالب)"}.
+1. اقرأ السؤال من النص التالي أو من الصورة المرفقة: ${questionText ? '"' + questionText + '"' : "(استخرج نص السؤال وخياراته من الصورة)"}.
 2. ابحث في المصادر العلمية المتخصصة عن الإجابة النموذجية الدقيقة لهذا السؤال.
-3. قارن إجابة الطالب (المكتوبة أو المختارة/المحددة في الصورة) بالإجابة النموذجية الصحيحة.
-4. أعطِ الطالب درجة من 1 (1 للإجابة الصحيحة، 0.5 للناقصة، 0 للخاطئة).
-أعد النتيجة بصيغة JSON فقط:
-{"score": 1, "model_answer": "الإجابة النموذجية الصحيحة", "reason": "سبب منح الدرجة"}`;
+3. حدد هل ما أرسله الطالب مجرد سؤال/استفسار بدون حل منه ("is_inquiry": true) أم محاولة إجابة ("is_inquiry": false).
+4. إذا كانت محاولة إجابة، قارنها بالإجابة النموذجية الصحيحة وأعطِ درجة (1 للصحيحة تماماً، 0.5 للناقصة، 0 للخاطئة).
+5. ${boundingBoxRule}
+أعد النتيجة بصيغة JSON فقط بدون أي نص إضافي:
+{"is_inquiry": false, "score": 1, "is_correct": true, "model_answer": "الإجابة النموذجية الصحيحة بوضوح", "reason": "تعليل للمعلم فقط", "box_2d": [ymin, xmin, ymax, xmax]}`;
 
       requestBody.tools = [{ google_search: {} }];
     }
 
     requestBody.contents[0].parts.push({
-      text: `${systemInstruction}\n\nإجابة الطالب المكتوبة: ${subObj.textAnswer || "لا يوجد نص مكتوب، افحص الصورة المرفقة بعناية."}`
+      text: `${systemInstruction}\n\nما كتبه الطالب: ${subObj.textAnswer || "لا يوجد نص مكتوب، افحص الصورة المرفقة بعناية."}`
     });
 
     if (subObj.imageBase64) {
@@ -634,15 +886,39 @@ ${questionText ? "السؤال: " + questionText : ""}
 
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
-      subObj.score = Number(parsed.score) || 0;
-      subObj.modelUsedAnswer = parsed.model_answer || bankEntry.answer;
+      const isInquiryResult = isInquiryExplicit || parsed.is_inquiry === true;
+      subObj.score = isInquiryResult ? null : (Number(parsed.score) || 0);
+      subObj.modelUsedAnswer = parsed.model_answer || bankEntry.answer || "";
       subObj.feedback = parsed.reason || "";
-      subObj.statusText = "اكتمل التقييم";
+      subObj.isInquiry = isInquiryResult;
 
-      if (!studentScores[subObj.studentId]) studentScores[subObj.studentId] = {};
-      studentScores[subObj.studentId][subObj.questionNum] = subObj.score;
+      // رسم البرواز الأحمر والتظليل على الصورة إذا وجدت إحداثيات
+      if (subObj.imageBase64 && Array.isArray(parsed.box_2d) && parsed.box_2d.length === 4) {
+        subObj.annotatedImageBase64 = await drawHighlightOnImage(subObj.imageBase64, parsed.box_2d);
+      }
+
+      subObj.statusText = isInquiryResult
+        ? "تم الرد على الاستفسار وتحديد الإجابة في الصورة"
+        : "اكتمل التقييم وأُرسلت النتيجة للطالب";
+
+      if (!isInquiryResult) {
+        if (!studentScores[subObj.studentId]) studentScores[subObj.studentId] = {};
+        studentScores[subObj.studentId][subObj.questionNum] = subObj.score;
+      }
+
+      const isCorrect = !isInquiryResult && (subObj.score >= 1 || parsed.is_correct === true);
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(`smartexam/${roomCode}/feedback/${subObj.studentId}`, JSON.stringify({
+          questionNum: subObj.questionNum,
+          isInquiry: isInquiryResult,
+          isCorrect: isCorrect,
+          score: subObj.score,
+          correctAnswer: subObj.modelUsedAnswer,
+          highlightedImage: subObj.annotatedImageBase64 || null
+        }));
+      }
     } else {
-      subObj.statusText = "اكتمل التقييم (مراجعة نصية)";
+      subObj.statusText = "اكتملت المعالجة";
       subObj.feedback = rawText;
     }
 
@@ -654,20 +930,21 @@ ${questionText ? "السؤال: " + questionText : ""}
     const listDiv = document.getElementById("submissionsList");
     listDiv.innerHTML = submissions.map(s => {
       const totalScore = Object.values(studentScores[s.studentId] || {}).reduce((a, b) => a + b, 0);
-      const badgeClass = s.score !== null ? "badge-ok" : "badge-search";
+      const badgeClass = (s.score !== null || s.isInquiry) ? "badge-ok" : "badge-search";
+      const displayImg = s.annotatedImageBase64 || s.imageBase64;
       return `
         <div class="student-item">
           <div class="row" style="justify-content:space-between;">
-            <strong>${s.studentName} — (سؤال ${s.questionNum})</strong>
+            <strong>${s.studentName} — (سؤال ${s.questionNum}) ${s.isInquiry ? '<span class="badge badge-search">استفسار</span>' : ''}</strong>
             <span class="badge ${badgeClass}">${s.statusText}</span>
             <span class="badge badge-ok">المجموع التراكمي: ${totalScore} / 20</span>
           </div>
-          ${s.textAnswer ? `<p style="margin:8px 0;"><strong>إجابة الطالب:</strong> ${s.textAnswer}</p>` : ""}
-          ${s.imageBase64 ? `<img src="${s.imageBase64}" class="preview-img" alt="ورقة الطالب" />` : ""}
-          ${s.score !== null ? `
+          ${s.textAnswer ? `<p style="margin:8px 0;"><strong>ما كتبه الطالب:</strong> ${s.textAnswer}</p>` : ""}
+          ${displayImg ? `<img src="${displayImg}" class="preview-img" alt="ورقة الطالب" />` : ""}
+          ${(s.score !== null || s.isInquiry) ? `
             <div style="margin-top:8px; padding:8px; background:#eff6ff; border-radius:8px;">
-              <strong>الدرجة: ${s.score} / 1</strong> — ${s.feedback}<br/>
-              <small style="color:#334155;"><strong>نموذج الإجابة المعتمد:</strong> ${s.modelUsedAnswer}</small>
+              ${!s.isInquiry ? `<strong>الدرجة: ${s.score} / 1</strong> — ${s.feedback}<br/>` : ""}
+              <small style="color:#334155;"><strong>الإجابة الصحيحة المحددة:</strong> ${s.modelUsedAnswer}</small>
             </div>
           ` : ""}
         </div>
@@ -681,6 +958,7 @@ ${questionText ? "السؤال: " + questionText : ""}
     renderSubmissions();
   }
 
+  // ================= منطق شاشة الطالب =================
   let studentTimerInterval = null;
   let studentLocalTime = 40 * 60;
   let studentIsRunning = false;
@@ -708,7 +986,9 @@ ${questionText ? "السؤال: " + questionText : ""}
         compressedBase64Image = null;
         document.getElementById("studentImagePreview").classList.add("hidden");
         document.getElementById("studentStatusBanner").classList.add("hidden");
+        document.getElementById("studentFeedbackBox").classList.add("hidden");
         document.getElementById("submitAnswerBtn").disabled = false;
+        document.getElementById("submitInquiryBtn").disabled = false;
       }
 
       studentLocalTime = data.timeLeft;
@@ -731,7 +1011,41 @@ ${questionText ? "السؤال: " + questionText : ""}
     if (topic.endsWith(`/ack/${studentId}`)) {
       const banner = document.getElementById("studentStatusBanner");
       banner.classList.remove("hidden");
-      banner.textContent = "تم استلام إجابتك بنجاح.. جاري المراجعة والتقييم من قِبل المعلم، يرجى الانتظار.";
+      banner.textContent = "تم الاستلام بنجاح.. جاري المراجعة من قِبل المعلم، يرجى الانتظار.";
+    }
+
+    // استقبال رد المساعد الذكي على شاشة الطالب
+    if (topic.endsWith(`/feedback/${studentId}`)) {
+      const banner = document.getElementById("studentStatusBanner");
+      banner.classList.add("hidden");
+
+      const fbBox = document.getElementById("studentFeedbackBox");
+      fbBox.classList.remove("hidden");
+
+      // إذا أُعيدت صورة مظللة بالبرواز الأحمر، أعرضها للطالب فوراً
+      if (data.highlightedImage) {
+        const preview = document.getElementById("studentImagePreview");
+        preview.src = data.highlightedImage;
+        preview.classList.remove("hidden");
+      }
+
+      if (data.isInquiry) {
+        fbBox.className = "result-inquiry";
+        fbBox.innerHTML = `
+          <strong>الإجابة الصحيحة هي:</strong> ${data.correctAnswer}
+          ${data.highlightedImage ? `<p style="margin:6px 0 0 0; font-size:14px;">(تم تحديد الإجابة الصحيحة ببرواز أحمر وتظليل في الصورة أعلاه)</p>` : ""}
+        `;
+      } else if (data.isCorrect) {
+        fbBox.className = "result-correct";
+        fbBox.innerHTML = `<strong>✔ إجابة صحيحة</strong>`;
+      } else {
+        // إجابة خاطئة أو ناقصة: بدون تعليل وبدون كشف مصدر الإجابة
+        fbBox.className = "result-wrong";
+        fbBox.innerHTML = `<strong>إجابة غير صحيحة — الإجابة الصحيحة هي:</strong> ${data.correctAnswer}`;
+      }
+
+      document.getElementById("submitAnswerBtn").disabled = false;
+      document.getElementById("submitInquiryBtn").disabled = false;
     }
   }
 
@@ -769,12 +1083,12 @@ ${questionText ? "السؤال: " + questionText : ""}
     reader.readAsDataURL(file);
   }
 
-  function submitStudentAnswer() {
+  function submitStudentAnswer(type) {
     const textAns = document.getElementById("studentTextAnswer").value.trim();
     const qNum = parseInt(document.getElementById("studentQNumber").textContent) || 1;
 
     if (!textAns && !compressedBase64Image) {
-      alert("يرجى كتابة إجابة أو تصوير الحل قبل الإرسال.");
+      alert("يرجى كتابة إجابة أو استفسار أو تصوير السؤال قبل الإرسال.");
       return;
     }
 
@@ -789,16 +1103,19 @@ ${questionText ? "السؤال: " + questionText : ""}
       studentId: studentId,
       studentName: studentName,
       questionNum: qNum,
+      submissionType: type || "answer",
       textAnswer: textAns,
       imageBase64: compressedBase64Image
     };
 
     mqttClient.publish(`smartexam/${roomCode}/submissions`, JSON.stringify(payload));
 
+    document.getElementById("studentFeedbackBox").classList.add("hidden");
     const banner = document.getElementById("studentStatusBanner");
     banner.classList.remove("hidden");
-    banner.textContent = "تم استلام إجابتك بنجاح.. جاري المراجعة والتقييم من قِبل المعلم، يرجى الانتظار.";
+    banner.textContent = "تم الاستلام بنجاح.. جاري المراجعة من قِبل المعلم، يرجى الانتظار.";
     document.getElementById("submitAnswerBtn").disabled = true;
+    document.getElementById("submitInquiryBtn").disabled = true;
   }
 
   function updateTimerUI(elementId, seconds) {
