@@ -141,14 +141,14 @@
     <!-- بنك الإجابات -->
     <div class="card">
       <h3>بنك الإجابات النموذجية (20 سؤال)</h3>
-      <p style="font-size:13px; color:#475569; margin:0 0 8px 0;">في حالة ترك إجابة أي سؤال فارغة، سيقوم المساعد الذكي تلقائياً بالبحث على الإنترنت وتوليد نموذج إجابة وتقييم الطالب دون علمه.</p>
+      <p style="font-size:13px; color:#475569; margin:0 0 8px 0;">في حالة ترك إجابة أي سؤال فارغة، سيقوم المساعد الذكي تلقائياً بقراءة السؤال من الصورة أو النص والبحث عن الإجابة النموذجية وتقييم الطالب دون علمه.</p>
       <div class="row">
         <div class="col">
           <label>اختر رقم السؤال:</label>
           <select id="bankQSelect" onchange="loadBankItem()"></select>
         </div>
         <div class="col" style="flex:2;">
-          <label>نص السؤال (مهم للبحث التلقائي إذا لم توجد إجابة):</label>
+          <label>نص السؤال (اختياري إذا كان السؤال مصوراً في ورقة الطالب):</label>
           <input type="text" id="bankQPrompt" placeholder="أدخل نص السؤال..." />
         </div>
       </div>
@@ -224,39 +224,33 @@
 </div>
 
 <script>
-  // ================= إعدادات النظام والثوابت =================
   const BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
   let mqttClient = null;
   let currentRole = null;
   let roomCode = "EXAM2026";
 
-  // حالة الامتحان عند المعلم
   let examState = {
     questionNum: 1,
     questionText: "",
-    timeLeft: 40 * 60, // 40 دقيقة بالثواني
+    timeLeft: 40 * 60,
     isRunning: false
   };
   let timerInterval = null;
 
-  // مخازن المعلم
   let apiKeys = JSON.parse(localStorage.getItem("smart_exam_keys") || "[]");
   let answerBank = JSON.parse(localStorage.getItem("smart_exam_bank") || "{}");
   let submissions = [];
-  let studentScores = {}; // لحساب الدرجة من 20 لكل طالب
+  let studentScores = {};
 
-  // نظام الطابور الآمن لمنع تجمد المتصفح
   let evaluationQueue = [];
   let activeWorkers = 0;
-  const MAX_CONCURRENT_WORKERS = 2; // معالجة إجابتين في نفس اللحظة كحد أقصى لحماية الذاكرة
+  const MAX_CONCURRENT_WORKERS = 2;
   let keyRoundRobinIndex = 0;
 
-  // حالة الطالب
   let studentId = "stu_" + Math.random().toString(36).substring(2, 9);
   let studentName = "";
   let compressedBase64Image = null;
 
-  // ================= التنقل بين الشاشات =================
   function enterTeacher() {
     currentRole = "teacher";
     document.getElementById("roleScreen").classList.add("hidden");
@@ -271,7 +265,6 @@
     document.getElementById("studentScreen").classList.remove("hidden");
   }
 
-  // ================= تهيئة واجهة المعلم =================
   function initTeacherUI() {
     const keysDiv = document.getElementById("apiKeysContainer");
     keysDiv.innerHTML = "";
@@ -320,7 +313,6 @@
     alert(`تم حفظ بيانات السؤال ${q} في بنك الإجابات.`);
   }
 
-  // ================= الاتصال اللحظي MQTT مع إعادة الاتصال التلقائي =================
   function connectMQTT() {
     if (mqttClient) {
       try { mqttClient.end(true); } catch (e) {}
@@ -353,7 +345,6 @@
       } else {
         mqttClient.subscribe(`smartexam/${roomCode}/state`);
         mqttClient.subscribe(`smartexam/${roomCode}/ack/${studentId}`);
-        // طلب الحالة الحالية فور الاتصال حتى لا تتوقف صفحة الطالب أبداً
         mqttClient.publish(`smartexam/${roomCode}/sync_request`, JSON.stringify({ studentId }));
       }
     });
@@ -386,7 +377,6 @@
     connectMQTT();
   }
 
-  // ================= منطق المعلم والتحكم في الوقت =================
   function changeQuestion(delta) {
     let nextQ = parseInt(document.getElementById("currentQInput").value) + delta;
     if (nextQ < 1) nextQ = 1;
@@ -444,13 +434,11 @@
     }
 
     if (topic.endsWith("/submissions")) {
-      // إرسال تأكيد فوري للطالب
       mqttClient.publish(`smartexam/${roomCode}/ack/${data.studentId}`, JSON.stringify({
         questionNum: data.questionNum,
         status: "received"
       }));
 
-      // منع التكرار
       const exists = submissions.find(s => s.id === data.subId);
       if (exists) return;
 
@@ -479,7 +467,6 @@
     }
   }
 
-  // ================= طابور التقييم الذكي والبحث التلقائي على الإنترنت =================
   function enqueueEvaluation(subObj, bankEntry) {
     evaluationQueue.push({ subObj, bankEntry });
     processQueue();
@@ -498,9 +485,38 @@
       renderSubmissions();
     } finally {
       activeWorkers--;
-      // مهلة تنفس قصيرة (300ms) للمتصفح لمنع أي تجميد
       setTimeout(processQueue, 300);
     }
+  }
+
+  async function callGeminiWithFallback(apiKey, requestBody) {
+    // قائمة النماذج مرتبة من الأحدث للأكثر استقراراً لتفادي خطأ 404 نهائياً
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+    let lastError = "";
+
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (response.ok) {
+        return await response.json();
+      }
+
+      const errData = await response.json().catch(() => ({}));
+      const errMsg = errData?.error?.message || `رمز الخطأ ${response.status}`;
+      lastError = `${model}: ${errMsg}`;
+
+      // إذا كان الخطأ بسبب عدم صلاحية المفتاح نفسه (400/403)، أظهر الرسالة فوراً
+      if (response.status === 400 || response.status === 403) {
+        throw new Error(`المفتاح غير صالح أو غير مفعل (${errMsg})`);
+      }
+    }
+
+    throw new Error(lastError);
   }
 
   async function evaluateSubmissionWithGemini(subObj, bankEntry) {
@@ -513,7 +529,7 @@
     const apiKey = apiKeys[keyRoundRobinIndex % apiKeys.length];
     keyRoundRobinIndex++;
 
-    const questionText = bankEntry.prompt || examState.questionText || `السؤال رقم ${subObj.questionNum}`;
+    const questionText = bankEntry.prompt || examState.questionText || "";
     const hasBankAnswer = Boolean(bankEntry.answer && bankEntry.answer.trim().length > 0);
 
     subObj.statusText = hasBankAnswer
@@ -529,25 +545,25 @@
 
     if (hasBankAnswer) {
       systemInstruction = `أنت مصحح امتحانات خبير. قارن إجابة الطالب (المكتوبة أو المصورة) بالإجابة النموذجية المعتمدة من المعلم.
-السؤال: ${questionText}
+${questionText ? "السؤال: " + questionText : ""}
 الإجابة النموذجية المعتمدة: ${bankEntry.answer}
 أعد النتيجة بصيغة JSON فقط بدون أي نص إضافي:
 {"score": 1 أو 0.5 أو 0, "model_answer": "ملخص الإجابة", "reason": "تعليل التقييم باختصار"}`;
     } else {
-      // تفعيل البحث الحي في جوجل عند عدم وجود إجابة في البنك
       systemInstruction = `أنت خبير أكاديمي ومصحح امتحانات متخصص. لم يضع المعلم إجابة لهذا السؤال في بنك الإجابات.
 المطلوب منك:
-1. ابحث على الإنترنت في المصادر العلمية المتخصصة عن الإجابة النموذجية الدقيقة لهذا السؤال: "${questionText}".
-2. قارن إجابة الطالب (المكتوبة أو الموجودة في الصورة) بالإجابة النموذجية التي توصلت إليها.
-3. أعطِ الطالب درجة من 1 (1 للإجابة الصحيحة، 0.5 للناقصة، 0 للخاطئة).
+1. اقرأ السؤال من النص التالي أو من الصورة المرفقة: ${questionText ? '"' + questionText + '"' : "(استخرج نص السؤال وخياراته من صورة الطالب)"}.
+2. ابحث على الإنترنت في المصادر العلمية المتخصصة عن الإجابة النموذجية الدقيقة لهذا السؤال.
+3. قارن إجابة الطالب (المكتوبة أو المختارة/المحددة في الصورة) بالإجابة النموذجية الصحيحة.
+4. أعطِ الطالب درجة من 1 (1 للإجابة الصحيحة، 0.5 للناقصة، 0 للخاطئة).
 أعد النتيجة بصيغة JSON فقط:
-{"score": 1, "model_answer": "الإجابة النموذجية من البحث", "reason": "سبب منح الدرجة"}`;
+{"score": 1, "model_answer": "الإجابة النموذجية الصحيحة", "reason": "سبب منح الدرجة"}`;
 
       requestBody.tools = [{ google_search: {} }];
     }
 
     requestBody.contents[0].parts.push({
-      text: `${systemInstruction}\n\nإجابة الطالب المكتوبة: ${subObj.textAnswer || "لا يوجد نص مكتوب، انظر الصورة المرفقة."}`
+      text: `${systemInstruction}\n\nإجابة الطالب المكتوبة: ${subObj.textAnswer || "لا يوجد نص مكتوب، افحص الصورة المرفقة بعناية."}`
     });
 
     if (subObj.imageBase64) {
@@ -560,18 +576,7 @@
       });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody)
-    });
-
-    if (!response.ok) {
-      throw new Error(`خطأ من الخادم (${response.status})`);
-    }
-
-    const result = await response.json();
+    const result = await callGeminiWithFallback(apiKey, requestBody);
     const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
 
@@ -582,7 +587,6 @@
       subObj.feedback = parsed.reason || "";
       subObj.statusText = "اكتمل التقييم";
 
-      // تحديث مجموع الطالب من 20
       if (!studentScores[subObj.studentId]) studentScores[subObj.studentId] = {};
       studentScores[subObj.studentId][subObj.questionNum] = subObj.score;
     } else {
@@ -625,7 +629,6 @@
     renderSubmissions();
   }
 
-  // ================= منطق الطالب وضغط الصور الذكي =================
   let studentTimerInterval = null;
   let studentLocalTime = 40 * 60;
   let studentIsRunning = false;
@@ -648,7 +651,6 @@
       document.getElementById("studentQNumber").textContent = data.questionNum;
       document.getElementById("studentQTextDisplay").textContent = data.questionText || "";
 
-      // إذا انتقل المعلم لسؤال جديد، تجهيز شاشة الطالب تلقائياً
       if (prevQ !== data.questionNum) {
         document.getElementById("studentTextAnswer").value = "";
         compressedBase64Image = null;
@@ -681,7 +683,6 @@
     }
   }
 
-  // ضغط الصورة تلقائياً في متصفح الطالب لمنع تجمد الشبكة أو المتصفح
   function handleImageSelect(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -691,7 +692,7 @@
       const img = new Image();
       img.onload = function () {
         const canvas = document.createElement("canvas");
-        const MAX_WIDTH = 850; // دقة ممتازة لقراءة الخط مع حجم صغير جداً
+        const MAX_WIDTH = 850;
         let width = img.width;
         let height = img.height;
 
@@ -705,7 +706,6 @@
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
 
-        // ضغط JPEG بجودة 0.65 ليصبح حجم الصورة ~40 كيلوبايت فقط
         compressedBase64Image = canvas.toDataURL("image/jpeg", 0.65);
 
         const preview = document.getElementById("studentImagePreview");
@@ -743,14 +743,12 @@
 
     mqttClient.publish(`smartexam/${roomCode}/submissions`, JSON.stringify(payload));
 
-    // إظهار الإشعار الموحد فوراً للطالب
     const banner = document.getElementById("studentStatusBanner");
     banner.classList.remove("hidden");
     banner.textContent = "تم استلام إجابتك بنجاح.. جاري المراجعة والتقييم من قِبل المعلم، يرجى الانتظار.";
     document.getElementById("submitAnswerBtn").disabled = true;
   }
 
-  // ================= أدوات مساعدة =================
   function updateTimerUI(elementId, seconds) {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
