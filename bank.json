@@ -1,0 +1,357 @@
+[
+  {
+    "id": 1,
+    "topic": "JavaScript - Arithmetic & Console",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: فارق السنوات العمرية بيني وبين أخي هو كما يلي. 5",
+    "code": "let myAge = 20;\nlet myBrotherAge = 15;\nconsole.log(\"فارق السنوات العمرية بيني وبين أخي هو كما يلي.\");\nconsole.log(myAge - myBrotherAge);",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 2,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"300\"",
+    "code": "let num1 = 10;\nlet num2 = 30;\nif (num2 > num1) {\n  console.log(num1 * num2);\n}",
+    "correct_answer": "ج",
+    "choice_number": "ج",
+    "status": "approved"
+  },
+  {
+    "id": 3,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"طابت ليلتك\"",
+    "code": "let time = 22;\nlet str = \"مرحباً.\";\nif (time == 22) {\n  str = \"طابت ليلتك\";\n}\nconsole.log(str);",
+    "correct_answer": "ج",
+    "choice_number": "ج",
+    "status": "approved"
+  },
+  {
+    "id": 4,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: عدد البرتقال يساوي عدد التفاح",
+    "code": "let orangeNum = 10;\nlet appleNum = 10;\nif (orangeNum == appleNum) {\n  console.log(\"عدد البرتقال يساوي عدد التفاح\");\n}",
+    "correct_answer": "A",
+    "choice_number": "A",
+    "status": "approved"
+  },
+  {
+    "id": 5,
+    "topic": "JavaScript - Arithmetic",
+    "question": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج",
+    "code": "console.log(2 * 3);\nconsole.log(6 + 2);",
+    "correct_answer": "6\n8",
+    "choice_number": "ج",
+    "status": "approved"
+  },
+  {
+    "id": 6,
+    "topic": "JavaScript - Variables",
+    "question": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج",
+    "code": "let greeting = \"مرحباً.\";\nconsole.log(greeting);\ngreeting = \"صباح الخير.\";\nconsole.log(greeting);",
+    "correct_answer": "مرحباً.\nصباح الخير.",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 7,
+    "topic": "JavaScript - Variables",
+    "question": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج",
+    "code": "let breakfast = \"خبز\";\nbreakfast = \"وجبة أرز\";\nconsole.log(breakfast);",
+    "correct_answer": "وجبة أرز",
+    "choice_number": "د",
+    "status": "approved"
+  },
+  {
+    "id": 8,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"2\"",
+    "code": "if (2 < 5) {\n  console.log(4 / 2);\n}",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 9,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: أحسنت!",
+    "code": "let score = 10;\nif (score == 10) {\n  console.log(\"أحسنت!\");\n}",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 10,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج (let time = 15;)",
+    "code": "let time = 15;\nif (time < 10) {\n  console.log(\"صباح الخير.\");\n} else {\n  console.log(\"مرحباً.\");\n}\ntime = 20;\nconsole.log(time);",
+    "correct_answer": "مرحباً.\n20",
+    "choice_number": "د",
+    "status": "approved"
+  },
+  {
+    "id": 11,
+    "topic": "JavaScript - Variables",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"مرحباً.\"",
+    "code": "let hello = \"مرحباً.\";\nconsole.log(hello);",
+    "correct_answer": "ب",
+    "choice_number": "ب",
+    "status": "approved"
+  },
+  {
+    "id": 12,
+    "topic": "JavaScript - Variables & Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج: تم تحديث نتيجة الرياضيات. النتيجة الإجمالية هي كما يلي: 180",
+    "code": "let mathScore = 90;\nlet englishScore = 80;\nlet totalScore = 0;\nconsole.log(\"تم تحديث نتيجة الرياضيات.\");\nmathScore = 100;\ntotalScore = mathScore + englishScore;\nconsole.log(\"النتيجة الإجمالية هي كما يلي:\");\nconsole.log(totalScore);",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 13,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"صديقي أكبر سنا.\"",
+    "code": "let myAge = 10;\nlet friendAge = 12;\nif (myAge > friendAge) {\n  console.log(\"أنا أكبر سنا.\");\n} else {\n  console.log(\"صديقي أكبر سنا.\");\n}",
+    "correct_answer": "C",
+    "choice_number": "C",
+    "status": "approved"
+  },
+  {
+    "id": 14,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"إنه الموسم الذي تزدهر فيه أزهار الكرز.\"",
+    "code": "let season = \"الربيع\";\nif (season == \"الربيع\") {\n  console.log(\"إنه الموسم الذي تزدهر فيه أزهار الكرز.\");\n}",
+    "correct_answer": "A",
+    "choice_number": "A",
+    "status": "approved"
+  },
+  {
+    "id": 15,
+    "topic": "JavaScript - If Condition & Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج: بعد الساعة 7 مساءً سيبدأ وقت الخصومات. 400",
+    "code": "let foodPrice = 500;\nlet time = 21;\nif (time >= 19) {\n  console.log(\"بعد الساعة 7 مساءً سيبدأ وقت الخصومات.\");\n  foodPrice = foodPrice - 100;\n  console.log(foodPrice);\n}",
+    "correct_answer": "A",
+    "choice_number": "A",
+    "status": "approved"
+  },
+  {
+    "id": 16,
+    "topic": "JavaScript - Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: 50",
+    "code": "let num1 = 5;\nlet num2 = 10;\nnum1 = num2 * num1;\nconsole.log(num1);",
+    "correct_answer": "A",
+    "choice_number": "A",
+    "status": "approved"
+  },
+  {
+    "id": 17,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "برنامج فحص قيمة المتغير piece (let piece = 3;)",
+    "code": "let piece = 3;\nif (piece > 3) {\n  console.log(\"لدينا ما يكفي.\");\n} else {\n  console.log(\"ليس لدينا ما يكفي.\");\n  piece = piece + 1;\n}\nconsole.log(piece);",
+    "correct_answer": "د",
+    "choice_number": "د",
+    "status": "approved"
+  },
+  {
+    "id": 18,
+    "topic": "JavaScript - Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: 10 ثم 24",
+    "code": "let num1 = 6;\nlet num2 = 4;\nconsole.log(num1 + num2);\nconsole.log(num1 * num2);",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 19,
+    "topic": "JavaScript - Variables",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"تفاحة\"",
+    "code": "let apple = \"تفاحة\";\nconsole.log(apple);",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 20,
+    "topic": "JavaScript - Variables",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"عمل\"",
+    "code": "let schedule = \"عطلة\";\nschedule = \"عمل\";\nconsole.log(schedule);",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 21,
+    "topic": "JavaScript - Console Output",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: سوف تمطر بعد ظهر اليوم. يجب أن تحضر مظلة.",
+    "code": "console.log(\"سوف تمطر بعد ظهر اليوم.\");\nconsole.log(\"يجب أن تحضر مظلة.\");",
+    "correct_answer": "ج",
+    "choice_number": "ج",
+    "status": "approved"
+  },
+  {
+    "id": 22,
+    "topic": "JavaScript - Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"18\"",
+    "code": "let num1 = 6;\nlet num2 = 12;\nnum1 = num1 + num2;\nconsole.log(num1);",
+    "correct_answer": "ج",
+    "choice_number": "ج",
+    "status": "approved"
+  },
+  {
+    "id": 23,
+    "topic": "JavaScript - Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"800\"",
+    "code": "let wallet = 1000;\nlet cost = 200;\nwallet = wallet - cost;\nconsole.log(wallet);",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 24,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"حان وقت الاستيقاظ.\"",
+    "code": "let time = \"7:30\";\nif (time == \"7:30\") {\n  console.log(\"حان وقت الاستيقاظ.\");\n}",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 25,
+    "topic": "JavaScript - Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"10\"",
+    "code": "let num1 = 3;\nlet num2 = 7;\nconsole.log(num1 + num2);",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 26,
+    "topic": "JavaScript - If Condition & Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"أنت مؤهل للحصول على خصم لأن الإجمالي يتجاوز 6000 ين.\"",
+    "code": "let ticketFee = 2500;\nlet people = 4;\nlet total = ticketFee * people;\nif (total > 6000) {\n  console.log(\"أنت مؤهل للحصول على خصم لأن الإجمالي يتجاوز 6000 ين.\");\n}",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 27,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"الشحن مجاني عند شراء أربعة عناصر أو أكثر.\"",
+    "code": "let products = 3;\nif (products > 3) {\n  console.log(\"الشحن مجاني\");\n} else {\n  console.log(\"الشحن مجاني عند شراء أربعة عناصر أو أكثر.\");\n}",
+    "correct_answer": "ب",
+    "choice_number": "ب",
+    "status": "approved"
+  },
+  {
+    "id": 28,
+    "topic": "JavaScript - Variables & Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"175\"",
+    "code": "let myHeight = 170;\nmyHeight = myHeight + 5;\nconsole.log(myHeight);",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 29,
+    "topic": "JavaScript - If/Else Condition & Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: سنضيف المزيد من الأطباق لأنه لا يوجد ما يكفي. 10",
+    "code": "let dishes = 5;\nlet people = 10;\nif (dishes > people) {\n  console.log(\"هناك ما يكفي من الأطباق للجميع\");\n} else {\n  console.log(\"سنضيف المزيد من الأطباق لأنه لا يوجد ما يكفي\");\n  dishes = dishes + 5;\n}\nconsole.log(dishes);",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 30,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"فوز\"",
+    "code": "let num = 1234;\nif (num == 1234) {\n  console.log(\"فوز\");\n} else {\n  console.log(\"خسارة\");\n}",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 31,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"نحن في نفس العمر.\"",
+    "code": "let age1 = 21;\nlet age2 = 21;\nif (age1 == age2) {\n  console.log(\"نحن في نفس العمر.\");\n}",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 32,
+    "topic": "JavaScript - If/Else Condition & Arithmetic",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: زيادة عن السعة الاستيعابية.",
+    "code": "let passengers = 12;\nlet additionalPassengers = 4;\nlet capacity = 15;\nif ((passengers + additionalPassengers) > capacity) {\n  console.log(\"زيادة عن السعة الاستيعابية.\");\n} else {\n  console.log(\"البدء في التحرك\");\n}",
+    "correct_answer": "B",
+    "choice_number": "B",
+    "status": "approved"
+  },
+  {
+    "id": 33,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"أنت لا تحتاج إلى مظلة.\"",
+    "code": "let weather = \"مشمس\";\nif (weather == \"مطر\") {\n  console.log(\"سوف تحتاج إلى مظلة.\");\n} else {\n  console.log(\"أنت لا تحتاج إلى مظلة.\");\n}",
+    "correct_answer": "أ",
+    "choice_number": "أ",
+    "status": "approved"
+  },
+  {
+    "id": 34,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"أنت تجاوزت الحد الأقصى للسرعة.\"",
+    "code": "let speed = 60;\nlet limit = 50;\nif (speed > limit) {\n  console.log(\"أنت تجاوزت الحد الأقصى للسرعة.\");\n}",
+    "correct_answer": "ب",
+    "choice_number": "ب",
+    "status": "approved"
+  },
+  {
+    "id": 35,
+    "topic": "JavaScript - If/Else If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: الفريق الأحمر / المجموعة ج",
+    "code": "let group = \"أحمر\";\nlet num = 25;\nif (group == \"أبيض\") {\n  console.log(\"الفريق الأبيض\");\n} else {\n  console.log(\"الفريق الأحمر\");\n}\nif (num < 10) {\n  console.log(\"المجموعة أ\");\n} else if (num < 20) {\n  console.log(\"المجموعة ب\");\n} else {\n  console.log(\"المجموعة ج\");\n}",
+    "correct_answer": "D",
+    "choice_number": "D",
+    "status": "approved"
+  },
+  {
+    "id": 36,
+    "topic": "JavaScript - If Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"يمكنك إتمام عملية الشراء.\"",
+    "code": "let money = 5000;\nlet price = 4000;\nif (price < money) {\n  console.log(\"يمكنك إتمام عملية الشراء.\");\n}",
+    "correct_answer": "ج",
+    "choice_number": "ج",
+    "status": "approved"
+  },
+  {
+    "id": 37,
+    "topic": "JavaScript - If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج \"الحمولة ثقيلة جداً.\"",
+    "code": "let weight = 200;\nlet limit = 100;\nif (limit > weight) {\n  console.log(\"الحمولة ضمن الحد المسموح به.\");\n} else {\n  console.log(\"الحمولة ثقيلة جداً.\");\n}",
+    "correct_answer": "د",
+    "choice_number": "د",
+    "status": "approved"
+  },
+  {
+    "id": 38,
+    "topic": "JavaScript - If Condition & Variables",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: سأشتري نظام تحديد المواقع في السيارة من السوق الخارجي / نظام تحديد المواقع من السوق الخارجي",
+    "code": "let element = \"نظام تحديد المواقع في السيارة\";\nif (element == \"نظام تحديد المواقع في السيارة\") {\n  console.log(\"سأشتري نظام تحديد المواقع في السيارة من السوق الخارجي\");\n  element = \"نظام تحديد المواقع من السوق الخارجي\";\n}\nconsole.log(element);",
+    "correct_answer": "C",
+    "choice_number": "C",
+    "status": "approved"
+  },
+  {
+    "id": 39,
+    "topic": "JavaScript - Multiple If Conditions",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: أنا أكبر سناً. / نحن في نفس السنة.",
+    "code": "let myBirthYear = 2000;\nlet kenBirthYear = 2010;\nlet mikaBirthYear = 2000;\nif (myBirthYear < kenBirthYear) {\n  console.log(\"أنا أكبر سناً.\");\n}\nif (myBirthYear == mikaBirthYear) {\n  console.log(\"نحن في نفس السنة.\");\n}",
+    "correct_answer": "د",
+    "choice_number": "د",
+    "status": "approved"
+  },
+  {
+    "id": 40,
+    "topic": "JavaScript - If/Else If/Else Condition",
+    "question": "حدد البرنامج الذي يقوم بإخراج ما يلي: يرجى إجراء الصيانة.",
+    "code": "let lampColor = \"أصفر\";\nif (lampColor == \"أحمر\")
