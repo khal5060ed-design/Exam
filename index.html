@@ -3,108 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مراجعة الاختبار — JavaScript</title>
+  <title>مراجعة الاختبار</title>
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --success: #16a34a;
-      --danger: #dc2626;
-    }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.6; }
-    .container { max-width: 900px; margin: 0 auto; }
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #cbd5e1;
       border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
-    header h1 { margin: 0; font-size: 1.15rem; color: var(--primary-dark); }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 10px 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-    .hidden { display: none !important; }
+    h1 { margin: 0 0 16px; font-size: 1.2rem; color: #1d4ed8; text-align: center; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
-    input[type="text"], input[type="password"], textarea {
+    input[type="text"], textarea {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 0.95rem;
       margin-bottom: 12px;
-      background: #fff;
     }
-    textarea { min-height: 85px; resize: vertical; }
+    textarea { min-height: 75px; resize: vertical; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 18px;
+      padding: 10px 20px;
       border: none;
       border-radius: 10px;
       font-weight: 600;
       font-size: 0.95rem;
       cursor: pointer;
-      background: var(--primary);
+      background: #2563eb;
       color: #fff;
     }
-    .btn:hover { background: var(--primary-dark); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn.secondary { background: #475569; }
-    .result-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: #f8fafc;
-    }
-    .result-box.error { border-color: var(--danger); background: #fef2f2; color: #991b1b; }
-    .result-box.answer-highlight {
-      border-color: var(--danger);
-      background: #fff7ed;
-      color: #9a3412;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
+    .btn:disabled { opacity: 0.6; }
     .img-stage {
       position: relative;
       display: inline-block;
       max-width: 100%;
-      margin-top: 12px;
-      border: 1px solid var(--border);
+      margin: 10px 0 14px;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       overflow: hidden;
-      background: #fff;
     }
     .img-stage img { display: block; max-width: 100%; height: auto; }
     .red-box {
@@ -113,109 +55,53 @@
       background: rgba(239, 68, 68, 0.14);
       border-radius: 6px;
       pointer-events: none;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
     }
-    .bank-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .bank-item pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-      direction: ltr;
-      text-align: left;
-      font-size: 0.86rem;
-      margin: 8px 0;
-    }
-    .answer-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 8px;
-      background: #dcfce7;
-      color: #166534;
+    .result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
       font-weight: 700;
-      font-size: 0.88rem;
+      text-align: center;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; }
-    th { background: #e2e8f0; }
-    .status-line { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+    .result.ok { border-color: #dc2626; background: #fff7ed; color: #9a3412; font-size: 1.05rem; }
+    .result.err { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .hidden { display: none !important; }
+    .status { font-size: 0.88rem; color: #64748b; margin-top: 8px; text-align: center; }
   </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1>نظام التحقق من الإجابات — JavaScript</h1>
-      <div class="status-line" id="deviceLine"></div>
-    </div>
-  </header>
+<div class="box">
+  <h1>مراجعة الاختبار</h1>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('ask')">التحقق من السؤال</button>
-    <button class="tab-btn" onclick="switchTab('bank')">الأسئلة المحفوظة</button>
-    <button class="tab-btn hidden" id="adminTabBtn" onclick="switchTab('admin')">الإحصائيات</button>
+  <label for="studentName">الاسم (اختياري)</label>
+  <input type="text" id="studentName" placeholder="اكتب الاسم" />
+
+  <label for="questionInput">نص السؤال (اختياري عند رفع صورة)</label>
+  <textarea id="questionInput" placeholder="اكتب السؤال هنا..."></textarea>
+
+  <label for="imageInput">رفع صورة السؤال</label>
+  <input type="file" id="imageInput" accept="image/*" style="margin-bottom:12px;" />
+
+  <div id="previewWrap" class="hidden" style="text-align:center;">
+    <div class="img-stage">
+      <img id="previewImg" alt="صورة السؤال" />
+      <div id="redBox" class="red-box hidden"></div>
+    </div>
   </div>
 
-  <!-- تبويب التحقق من السؤال -->
-  <section id="tab-ask" class="card">
-    <label for="studentName">اسم الطالب (اختياري)</label>
-    <input type="text" id="studentName" placeholder="مثال: أحمد محمد" />
+  <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+    <button class="btn" id="askBtn" onclick="submitQuestion()">إظهار الإجابة الصحيحة</button>
+    <button class="btn secondary" onclick="clearForm()">مسح</button>
+  </div>
 
-    <label for="questionInput">نص السؤال (اختياري عند رفع صورة)</label>
-    <textarea id="questionInput" placeholder="اكتب السؤال هنا..."></textarea>
-
-    <label for="imageInput">رفع صورة السؤال</label>
-    <input type="file" id="imageInput" accept="image/*" style="margin-bottom:12px;" />
-
-    <div id="previewWrap" class="hidden" style="margin-bottom:12px;">
-      <div class="img-stage" id="imgStage">
-        <img id="previewImg" alt="صورة السؤال" />
-        <div id="redBox" class="red-box hidden"></div>
-      </div>
-    </div>
-
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn" id="askBtn" onclick="submitQuestion()">إظهار الإجابة الصحيحة</button>
-      <button class="btn secondary" onclick="clearForm()">مسح</button>
-    </div>
-
-    <div id="askStatus" class="status-line"></div>
-    <div id="askResult" class="result-box hidden"></div>
-  </section>
-
-  <!-- تبويب الأسئلة المحفوظة -->
-  <section id="tab-bank" class="card hidden">
-    <label for="bankSearch">ابحث في الأسئلة المحفوظة</label>
-    <input type="text" id="bankSearch" placeholder="اكتب كلمة من السؤال أو رقم السؤال..." oninput="renderBank()" />
-    <div id="bankList"></div>
-  </section>
-
-  <!-- تبويب الإحصائيات (يظهر فقط عند إضافة ?admin=1 للرابط) -->
-  <section id="tab-admin" class="card hidden">
-    <label for="adminToken">كلمة السر</label>
-    <input type="password" id="adminToken" placeholder="أدخل كلمة السر" />
-    <button class="btn" onclick="loadStats()">عرض الإحصائيات</button>
-    <div id="statsResult" style="margin-top:12px;"></div>
-  </section>
+  <div id="status" class="status"></div>
+  <div id="result" class="result hidden"></div>
 </div>
 
 <script>
   const WORKER_URL = "https://smart-exam.khal5060ed.workers.dev";
-  let bankData = [];
   let currentImageBase64 = null;
-
-  // إظهار تبويب المعلم فقط لمن يفتح الرابط بـ ?admin=1
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("admin") === "1") {
-    document.getElementById("adminTabBtn").classList.remove("hidden");
-  }
 
   function getDeviceId() {
     let id = localStorage.getItem("exam_device_id");
@@ -224,62 +110,6 @@
       localStorage.setItem("exam_device_id", id);
     }
     return id;
-  }
-
-  const DEVICE_ID = getDeviceId();
-
-  function switchTab(name) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll("section.card").forEach(s => s.classList.add("hidden"));
-    document.getElementById("tab-" + name).classList.remove("hidden");
-    const map = { ask: 0, bank: 1, admin: 2 };
-    document.querySelectorAll(".tab-btn")[map[name]].classList.add("active");
-  }
-
-  async function loadBank() {
-    try {
-      const res = await fetch("./bank.json?v=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        bankData = data;
-        renderBank();
-      }
-    } catch (e) {
-      // صامت بدون إظهار أخطاء للطالب
-    }
-  }
-
-  function renderBank() {
-    const q = (document.getElementById("bankSearch").value || "").trim().toLowerCase();
-    const list = document.getElementById("bankList");
-    const filtered = bankData.filter(item => {
-      if (!q) return true;
-      return String(item.id).includes(q)
-        || (item.question || "").toLowerCase().includes(q)
-        || (item.code || "").toLowerCase().includes(q);
-    });
-
-    if (!filtered.length) {
-      list.innerHTML = "<p class='status-line'>لا توجد نتائج مطابقة حالياً.</p>";
-      return;
-    }
-
-    list.innerHTML = filtered.map(item => `
-      <div class="bank-item">
-        <div><strong>#${item.id}</strong> — ${escapeHtml(item.question || "")}</div>
-        ${item.code ? `<pre>${escapeHtml(item.code)}</pre>` : ""}
-        <div>
-          <span class="answer-pill">الإجابة الصحيحة: ${escapeHtml(item.choice_number || item.correct_answer || "")}</span>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
   }
 
   document.getElementById("imageInput").addEventListener("change", function (e) {
@@ -308,10 +138,7 @@
 
   function drawRedBox(box2d) {
     const box = document.getElementById("redBox");
-    if (!Array.isArray(box2d) || box2d.length !== 4) {
-      box.classList.add("hidden");
-      return;
-    }
+    if (!Array.isArray(box2d) || box2d.length !== 4) return box.classList.add("hidden");
     const [ymin, xmin, ymax, xmax] = box2d;
     box.style.top = (ymin / 10) + "%";
     box.style.left = (xmin / 10) + "%";
@@ -322,8 +149,8 @@
 
   async function submitQuestion() {
     const btn = document.getElementById("askBtn");
-    const status = document.getElementById("askStatus");
-    const resultBox = document.getElementById("askResult");
+    const status = document.getElementById("status");
+    const resBox = document.getElementById("result");
     const question = document.getElementById("questionInput").value.trim();
     const studentName = document.getElementById("studentName").value.trim() || "طالب";
 
@@ -334,47 +161,36 @@
 
     btn.disabled = true;
     status.textContent = "يرجى الانتظار...";
-    resultBox.classList.add("hidden");
+    resBox.classList.add("hidden");
     document.getElementById("redBox").classList.add("hidden");
 
     try {
-      const res = await fetch(`${WORKER_URL}/ask`, {
+      const resp = await fetch(`${WORKER_URL}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          deviceId: DEVICE_ID,
+          deviceId: getDeviceId(),
           studentName,
           question,
           imageBase64: currentImageBase64
         })
       });
-
-      const rawText = await res.text();
-      let data = {};
-      try { data = JSON.parse(rawText); } catch (_) {
-        throw new Error("استجابة غير صالحة من الخادم (" + res.status + ")");
-      }
-
-      if (!res.ok || !data.ok) {
-        resultBox.className = "result-box error";
-        resultBox.textContent = data.error || "حدث خطأ أثناء معالجة السؤال.";
-        resultBox.classList.remove("hidden");
-        status.textContent = "";
-        return;
-      }
-
-      resultBox.className = "result-box answer-highlight";
-      resultBox.textContent = "الإجابة الصحيحة: " + (data.answer || "—");
-      resultBox.classList.remove("hidden");
-
-      if (currentImageBase64 && data.box_2d) {
-        drawRedBox(data.box_2d);
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        resBox.className = "result err";
+        resBox.textContent = data.error || "تعذر إكمال الطلب حالياً.";
+        resBox.classList.remove("hidden");
+      } else {
+        resBox.className = "result ok";
+        resBox.textContent = "الإجابة الصحيحة: " + (data.answer || "—");
+        resBox.classList.remove("hidden");
+        if (currentImageBase64 && data.box_2d) drawRedBox(data.box_2d);
       }
       status.textContent = "";
     } catch (e) {
-      resultBox.className = "result-box error";
-      resultBox.textContent = "تعذر إكمال الطلب حالياً (" + (e.message || "خطأ في الاتصال") + ").";
-      resultBox.classList.remove("hidden");
+      resBox.className = "result err";
+      resBox.textContent = "تعذر الاتصال بالخادم حالياً.";
+      resBox.classList.remove("hidden");
       status.textContent = "";
     } finally {
       btn.disabled = false;
@@ -387,45 +203,9 @@
     currentImageBase64 = null;
     document.getElementById("previewWrap").classList.add("hidden");
     document.getElementById("redBox").classList.add("hidden");
-    document.getElementById("askResult").classList.add("hidden");
-    document.getElementById("askStatus").textContent = "";
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("status").textContent = "";
   }
-
-  async function loadStats() {
-    const token = document.getElementById("adminToken").value.trim();
-    const out = document.getElementById("statsResult");
-    if (!token) return;
-    out.innerHTML = "<p class='status-line'>جاري التحميل...</p>";
-    try {
-      const res = await fetch(`${WORKER_URL}/stats`, {
-        headers: { "Authorization": "Bearer " + token }
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        out.innerHTML = `<div class='result-box error'>${escapeHtml(data.error || "كلمة السر غير صحيحة")}</div>`;
-        return;
-      }
-      const rows = (data.devices || []).map(d => `
-        <tr>
-          <td>${escapeHtml(d.studentName || "طالب")}</td>
-          <td style="direction:ltr; text-align:left;">${escapeHtml(d.deviceId)}</td>
-          <td>${d.uses}</td>
-          <td>${escapeHtml((d.lastSeen || "").replace("T", " ").slice(0, 19))}</td>
-        </tr>
-      `).join("");
-      out.innerHTML = `
-        <div class="result-box"><strong>إجمالي الأجهزة:</strong> ${data.totalDevices}</div>
-        <table>
-          <thead><tr><th>الطالب</th><th>المعرّف</th><th>المرات</th><th>آخر وقت</th></tr></thead>
-          <tbody>${rows || "<tr><td colspan='4'>لا توجد بيانات</td></tr>"}</tbody>
-        </table>
-      `;
-    } catch (e) {
-      out.innerHTML = "<div class='result-box error'>تعذر تحميل الإحصائيات.</div>";
-    }
-  }
-
-  loadBank();
 </script>
 </body>
 </html>
