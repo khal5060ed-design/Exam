@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مراقب الامتحانات الذكي — JavaScript</title>
+  <title>مراجعة الاختبار — JavaScript</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -15,17 +15,10 @@
       --border: #cbd5e1;
       --success: #16a34a;
       --danger: #dc2626;
-      --warn: #d97706;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.6;
-    }
-    .container { max-width: 960px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.6; }
+    .container { max-width: 900px; margin: 0 auto; }
     header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -39,17 +32,7 @@
       margin-bottom: 14px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    header h1 { margin: 0; font-size: 1.2rem; color: var(--primary-dark); }
-    .badge {
-      font-size: 0.82rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
-    }
-    .badge.ok { background: #dcfce7; color: #166534; }
-    .badge.err { background: #fee2e2; color: #991b1b; }
+    header h1 { margin: 0; font-size: 1.15rem; color: var(--primary-dark); }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn {
       padding: 10px 16px;
@@ -72,7 +55,7 @@
     }
     .hidden { display: none !important; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
-    input[type="text"], input[type="password"], textarea, select {
+    input[type="text"], input[type="password"], textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -81,12 +64,11 @@
       margin-bottom: 12px;
       background: #fff;
     }
-    textarea { min-height: 90px; resize: vertical; }
+    textarea { min-height: 85px; resize: vertical; }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       padding: 10px 18px;
       border: none;
       border-radius: 10px;
@@ -99,7 +81,6 @@
     .btn:hover { background: var(--primary-dark); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn.secondary { background: #475569; }
-    .btn.danger { background: var(--danger); }
     .result-box {
       margin-top: 14px;
       padding: 14px;
@@ -107,7 +88,6 @@
       border: 2px solid var(--border);
       background: #f8fafc;
     }
-    .result-box.success { border-color: var(--success); background: #f0fdf4; }
     .result-box.error { border-color: var(--danger); background: #fef2f2; color: #991b1b; }
     .result-box.answer-highlight {
       border-color: var(--danger);
@@ -172,30 +152,26 @@
 <div class="container">
   <header>
     <div>
-      <h1>مراقب الامتحانات الذكي — JavaScript</h1>
-      <div class="status-line" id="deviceLine">جاري تجهيز بصمة الجهاز...</div>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <span class="badge" id="bankBadge">بنك الأسئلة: جاري التحميل...</span>
-      <span class="badge ok" id="workerBadge">السيرفر الذكي: متصل تلقائياً</span>
+      <h1>نظام التحقق من الإجابات — JavaScript</h1>
+      <div class="status-line" id="deviceLine"></div>
     </div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('ask')">المساعد الذكي (صورة / نص)</button>
-    <button class="tab-btn" onclick="switchTab('bank')">بنك الأسئلة (62 سؤالاً)</button>
-    <button class="tab-btn" onclick="switchTab('admin')">إحصائيات المعلم</button>
+    <button class="tab-btn active" onclick="switchTab('ask')">التحقق من السؤال</button>
+    <button class="tab-btn" onclick="switchTab('bank')">الأسئلة المحفوظة</button>
+    <button class="tab-btn hidden" id="adminTabBtn" onclick="switchTab('admin')">الإحصائيات</button>
   </div>
 
-  <!-- تبويب المساعد الذكي -->
+  <!-- تبويب التحقق من السؤال -->
   <section id="tab-ask" class="card">
     <label for="studentName">اسم الطالب (اختياري)</label>
     <input type="text" id="studentName" placeholder="مثال: أحمد محمد" />
 
-    <label for="questionInput">اكتب السؤال أو ارفع صورته من المعرض/الكاميرا</label>
-    <textarea id="questionInput" placeholder="اكتب نص السؤال هنا (أو اتركه فارغاً عند رفع صورة)..."></textarea>
+    <label for="questionInput">نص السؤال (اختياري عند رفع صورة)</label>
+    <textarea id="questionInput" placeholder="اكتب السؤال هنا..."></textarea>
 
-    <label for="imageInput">رفع صورة السؤال (اختياري)</label>
+    <label for="imageInput">رفع صورة السؤال</label>
     <input type="file" id="imageInput" accept="image/*" style="margin-bottom:12px;" />
 
     <div id="previewWrap" class="hidden" style="margin-bottom:12px;">
@@ -214,42 +190,44 @@
     <div id="askResult" class="result-box hidden"></div>
   </section>
 
-  <!-- تبويب بنك الأسئلة -->
+  <!-- تبويب الأسئلة المحفوظة -->
   <section id="tab-bank" class="card hidden">
-    <label for="bankSearch">ابحث في بنك الأسئلة (بالكلمة أو رقم السؤال أو الكود)</label>
-    <input type="text" id="bankSearch" placeholder="مثال: تفاحة / 15 / console.log / wallet..." oninput="renderBank()" />
+    <label for="bankSearch">ابحث في الأسئلة المحفوظة</label>
+    <input type="text" id="bankSearch" placeholder="اكتب كلمة من السؤال أو رقم السؤال..." oninput="renderBank()" />
     <div id="bankList"></div>
   </section>
 
-  <!-- تبويب إحصائيات المعلم -->
+  <!-- تبويب الإحصائيات (يظهر فقط عند إضافة ?admin=1 للرابط) -->
   <section id="tab-admin" class="card hidden">
-    <label for="adminToken">كلمة سر المعلم (ADMIN_TOKEN)</label>
-    <input type="password" id="adminToken" placeholder="أدخل ADMIN_TOKEN (مثال: 0000)" />
-    <button class="btn" onclick="loadStats()">عرض الإحصائيات وعدد الأجهزة</button>
+    <label for="adminToken">كلمة السر</label>
+    <input type="password" id="adminToken" placeholder="أدخل كلمة السر" />
+    <button class="btn" onclick="loadStats()">عرض الإحصائيات</button>
     <div id="statsResult" style="margin-top:12px;"></div>
   </section>
 </div>
 
 <script>
-  // رابط السيرفر الوسيط على Cloudflare Workers
   const WORKER_URL = "https://smart-exam.khal5060ed.workers.dev";
   let bankData = [];
   let currentImageBase64 = null;
 
-  // بصمة جهاز ثابتة لكل متصفح/هاتف
+  // إظهار تبويب المعلم فقط لمن يفتح الرابط بـ ?admin=1
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "1") {
+    document.getElementById("adminTabBtn").classList.remove("hidden");
+  }
+
   function getDeviceId() {
-    let id = localStorage.getItem("smart_exam_device_id");
+    let id = localStorage.getItem("exam_device_id");
     if (!id) {
       id = "dev-" + Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
-      localStorage.setItem("smart_exam_device_id", id);
+      localStorage.setItem("exam_device_id", id);
     }
     return id;
   }
 
   const DEVICE_ID = getDeviceId();
-  document.getElementById("deviceLine").textContent = "معرّف الجهاز: " + DEVICE_ID;
 
-  // تبديل التبويبات
   function switchTab(name) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.querySelectorAll("section.card").forEach(s => s.classList.add("hidden"));
@@ -258,19 +236,17 @@
     document.querySelectorAll(".tab-btn")[map[name]].classList.add("active");
   }
 
-  // تحميل بنك الأسئلة bank.json تلقائياً
   async function loadBank() {
-    const badge = document.getElementById("bankBadge");
     try {
-      const res = await fetch("./bank.json?v=" + Date.now());
-      if (!res.ok) throw new Error("لم يتم العثور على bank.json");
-      bankData = await res.json();
-      badge.textContent = `بنك الأسئلة: ${bankData.length} سؤالاً جاهزاً`;
-      badge.className = "badge ok";
-      renderBank();
+      const res = await fetch("./bank.json?v=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        bankData = data;
+        renderBank();
+      }
     } catch (e) {
-      badge.textContent = "بنك الأسئلة: تعذر التحميل (تأكد من وجود bank.json)";
-      badge.className = "badge err";
+      // صامت بدون إظهار أخطاء للطالب
     }
   }
 
@@ -281,12 +257,11 @@
       if (!q) return true;
       return String(item.id).includes(q)
         || (item.question || "").toLowerCase().includes(q)
-        || (item.code || "").toLowerCase().includes(q)
-        || (item.topic || "").toLowerCase().includes(q);
+        || (item.code || "").toLowerCase().includes(q);
     });
 
     if (!filtered.length) {
-      list.innerHTML = "<p class='status-line'>لا توجد نتائج مطابقة.</p>";
+      list.innerHTML = "<p class='status-line'>لا توجد نتائج مطابقة حالياً.</p>";
       return;
     }
 
@@ -296,7 +271,6 @@
         ${item.code ? `<pre>${escapeHtml(item.code)}</pre>` : ""}
         <div>
           <span class="answer-pill">الإجابة الصحيحة: ${escapeHtml(item.choice_number || item.correct_answer || "")}</span>
-          ${item.topic ? `<span class="status-line" style="margin-right:8px;">(${escapeHtml(item.topic)})</span>` : ""}
         </div>
       </div>
     `).join("");
@@ -308,7 +282,6 @@
     }[m]));
   }
 
-  // ضغط الصورة تلقائياً قبل الإرسال لتسريع الرفع
   document.getElementById("imageInput").addEventListener("change", function (e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -319,16 +292,11 @@
         const canvas = document.createElement("canvas");
         const maxW = 1200;
         let w = img.width, h = img.height;
-        if (w > maxW) {
-          h = Math.round(h * (maxW / w));
-          w = maxW;
-        }
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
         currentImageBase64 = canvas.toDataURL("image/jpeg", 0.8);
-
         document.getElementById("previewImg").src = currentImageBase64;
         document.getElementById("previewWrap").classList.remove("hidden");
         document.getElementById("redBox").classList.add("hidden");
@@ -338,7 +306,6 @@
     reader.readAsDataURL(file);
   });
 
-  // رسم البرواز الأحمر حول الإجابة الصحيحة على نفس صورة السؤال
   function drawRedBox(box2d) {
     const box = document.getElementById("redBox");
     if (!Array.isArray(box2d) || box2d.length !== 4) {
@@ -353,7 +320,6 @@
     box.classList.remove("hidden");
   }
 
-  // إرسال السؤال للسيرفر الوسيط (Cloudflare Worker)
   async function submitQuestion() {
     const btn = document.getElementById("askBtn");
     const status = document.getElementById("askStatus");
@@ -367,7 +333,7 @@
     }
 
     btn.disabled = true;
-    status.textContent = "جاري الانتظار...";
+    status.textContent = "يرجى الانتظار...";
     resultBox.classList.add("hidden");
     document.getElementById("redBox").classList.add("hidden");
 
@@ -383,30 +349,31 @@
         })
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch (_) {
+        throw new Error("استجابة غير صالحة من الخادم (" + res.status + ")");
+      }
 
       if (!res.ok || !data.ok) {
         resultBox.className = "result-box error";
-        resultBox.innerHTML = escapeHtml(data.error || "حدث خطأ أثناء معالجة الطلب.");
+        resultBox.textContent = data.error || "حدث خطأ أثناء معالجة السؤال.";
         resultBox.classList.remove("hidden");
-        status.textContent = data.blocked ? "تم إيقاف هذا الجهاز لانتهاء عدد الاستخدامات المسموح به." : "";
+        status.textContent = "";
         return;
       }
 
       resultBox.className = "result-box answer-highlight";
-      resultBox.innerHTML = `الإجابة الصحيحة: ${escapeHtml(data.answer || "—")}
-        <div class="status-line" style="font-weight:normal; margin-top:6px;">
-          استخدامات هذا الجهاز: ${data.uses} / ${data.maxUses}
-        </div>`;
+      resultBox.textContent = "الإجابة الصحيحة: " + (data.answer || "—");
       resultBox.classList.remove("hidden");
 
       if (currentImageBase64 && data.box_2d) {
         drawRedBox(data.box_2d);
       }
-      status.textContent = "تمت الإجابة بنجاح.";
+      status.textContent = "";
     } catch (e) {
       resultBox.className = "result-box error";
-      resultBox.textContent = "تعذر الاتصال بالسيرفر حالياً، يرجى المحاولة مرة أخرى.";
+      resultBox.textContent = "تعذر إكمال الطلب حالياً (" + (e.message || "خطأ في الاتصال") + ").";
       resultBox.classList.remove("hidden");
       status.textContent = "";
     } finally {
@@ -424,15 +391,11 @@
     document.getElementById("askStatus").textContent = "";
   }
 
-  // جلب إحصائيات المعلم من /stats
   async function loadStats() {
     const token = document.getElementById("adminToken").value.trim();
     const out = document.getElementById("statsResult");
-    if (!token) {
-      out.innerHTML = "<div class='result-box error'>يرجى إدخال كلمة سر المعلم (ADMIN_TOKEN).</div>";
-      return;
-    }
-    out.innerHTML = "<p class='status-line'>جاري تحميل الإحصائيات...</p>";
+    if (!token) return;
+    out.innerHTML = "<p class='status-line'>جاري التحميل...</p>";
     try {
       const res = await fetch(`${WORKER_URL}/stats`, {
         headers: { "Authorization": "Bearer " + token }
@@ -442,7 +405,6 @@
         out.innerHTML = `<div class='result-box error'>${escapeHtml(data.error || "كلمة السر غير صحيحة")}</div>`;
         return;
       }
-
       const rows = (data.devices || []).map(d => `
         <tr>
           <td>${escapeHtml(d.studentName || "طالب")}</td>
@@ -451,25 +413,15 @@
           <td>${escapeHtml((d.lastSeen || "").replace("T", " ").slice(0, 19))}</td>
         </tr>
       `).join("");
-
       out.innerHTML = `
-        <div class="result-box success">
-          <strong>إجمالي الأجهزة المسجلة:</strong> ${data.totalDevices}
-        </div>
+        <div class="result-box"><strong>إجمالي الأجهزة:</strong> ${data.totalDevices}</div>
         <table>
-          <thead>
-            <tr>
-              <th>اسم الطالب</th>
-              <th>بصمة الجهاز</th>
-              <th>مرات الاستخدام</th>
-              <th>آخر استخدام</th>
-            </tr>
-          </thead>
-          <tbody>${rows || "<tr><td colspan='4'>لا توجد استخدامات بعد</td></tr>"}</tbody>
+          <thead><tr><th>الطالب</th><th>المعرّف</th><th>المرات</th><th>آخر وقت</th></tr></thead>
+          <tbody>${rows || "<tr><td colspan='4'>لا توجد بيانات</td></tr>"}</tbody>
         </table>
       `;
     } catch (e) {
-      out.innerHTML = "<div class='result-box error'>تعذر الاتصال بالسيرفر لجلب الإحصائيات.</div>";
+      out.innerHTML = "<div class='result-box error'>تعذر تحميل الإحصائيات.</div>";
     }
   }
 
